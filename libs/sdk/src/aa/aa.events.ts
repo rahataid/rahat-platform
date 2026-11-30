@@ -208,6 +208,7 @@ export const JOBS = {
     SEND_ASSET: 'aa.jobs.chain.sendAsset',
     CHECK_OTP: 'aa.jobs.chain.checkOtp',
     ADD_CVA_EVIDENCE: 'aa.jobs.chain.addCvaEvidence',
+    ADD_INKIND_EVIDENCE: 'aa.jobs.chain.addInkindEvidence',
     GET_DISBURSEMENT_STATS: 'aa.jobs.chain.getDisbursementStats',
     GET_WALLET_BALANCE: 'aa.jobs.chain.getWalletBalance',
     GET_RAHAT_TOKEN_BALANCE: 'aa.jobs.chain.getRahatTokenBalance',

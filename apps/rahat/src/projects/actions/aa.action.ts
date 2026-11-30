@@ -594,6 +594,9 @@ export const aaActions: ProjectActionFunc = {
   [MS_ACTIONS.AAPROJECT.CHAIN.ADD_CVA_EVIDENCE]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.CHAIN.ADD_CVA_EVIDENCE, uuid }, payload),
 
+  [MS_ACTIONS.AAPROJECT.CHAIN.ADD_INKIND_EVIDENCE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.CHAIN.ADD_INKIND_EVIDENCE, uuid }, payload),
+
   [MS_ACTIONS.AAPROJECT.CHAIN.GET_WALLET_BALANCE]: (
     uuid,
     payload,

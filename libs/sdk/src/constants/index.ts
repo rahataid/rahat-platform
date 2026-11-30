@@ -281,6 +281,7 @@ export const MS_ACTIONS = {
       SEND_ASSET: 'aa.chain.sendAsset',
       CHECK_OTP: 'aa.chain.checkOtp',
       ADD_CVA_EVIDENCE: 'aa.chain.addCvaEvidence',
+      ADD_INKIND_EVIDENCE: 'aa.chain.addInkindEvidence',
       GET_DISBURSEMENT_STATS: 'aa.chain.getDisbursementStats',
       GET_WALLET_BALANCE: 'aa.chain.getWalletBalance',
       GET_RAHAT_TOKEN_BALANCE: 'aa.chain.getRahatTokenBalance',
