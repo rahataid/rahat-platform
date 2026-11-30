@@ -111,6 +111,7 @@ export const MS_TRIGGERS_JOBS = {
     UPDATE: 'ms.jobs.communications.update',
     REMOVE: 'ms.jobs.communications.remove',
     TRIGGER: 'ms.jobs.communications.trigger',
+    GET_OVERVIEW: 'ms.jobs.communications.getOverview',
   },
   DAILY_MONITORING: {
     ADD: 'ms.jobs.dailyMonitoring.add',
@@ -310,7 +311,6 @@ export const msTriggerActions: ProjectActionFunc = {
   },
 
   [MS_ACTIONS.MS_PHASES.CONFIGURE_EXTENDED_LOGIC]: (uuid, payload, sendCommand) => {
-    console.log('Configuring extended logic with payload:', payload);
     return sendCommand(
       { cmd: MS_TRIGGERS_JOBS.PHASES.CONFIGURE_EXTENDED_LOGIC },
       payload
@@ -716,6 +716,15 @@ export const msTriggerActions: ProjectActionFunc = {
 
     return sendCommand(
       { cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.TRIGGER },
+      payload
+    );
+  },
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.GET_OVERVIEW]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand(
+      { cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.GET_OVERVIEW },
       payload
     );
   },
