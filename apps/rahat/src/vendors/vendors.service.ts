@@ -591,7 +591,7 @@ export class VendorsService {
         projectId: { in: uniqueProjectIds },
         vendorId: { in: uniqueVendorIds },
       },
-      select: { projectId: true, vendorId: true },
+      // select: { projectId: true, vendorId: true },
     });
 
     // Create a set of strings in the format "projectId:vendorId" for quick lookup
@@ -615,7 +615,6 @@ export class VendorsService {
         });
         continue;
       }
-      console.log("----->outside vendors length check")
       // Send the bulk assignment request to the microservice
       const projectResponse = await handleMicroserviceCall({
         client: this.client.send(
@@ -626,15 +625,27 @@ export class VendorsService {
             vendor,
           }))
         ),
-      });
-      // Save new vendor assignments to the database
-      await this.prisma.projectVendors.createMany({
-        data: newVendors.map((vendor) => ({
-          projectId,
-          vendorId: vendor.uuid,
-        })),
-        skipDuplicates: true,
-      });
+        onSuccess: async (response) => {
+          const createRes = await this.prisma.projectVendors.createMany({
+            data: newVendors.map((vendor) => ({
+              projectId,
+              vendorId: vendor.uuid,
+              extras: {
+                projectVendorIdentifier: response.find(
+                  (projectVendor: { uuid: string; id: number }) =>
+                    projectVendor.uuid === vendor.uuid
+                )?.id,
+              },
+            })),
+            skipDuplicates: true,
+          });
+        },
+        onError: (error) => {
+          console.error('Error syncing vendors to project:', error);
+        }
+      },
+
+      );
 
       // After assigning vendors, trigger the project stats calculation microservice call
       await handleMicroserviceCall({
