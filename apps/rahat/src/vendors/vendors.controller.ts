@@ -47,7 +47,7 @@ export class VendorsController {
 
   @ApiBearerAuth(APP.JWT_BEARER)
   @UseGuards(JwtGuard, DbAbilitiesGuard)
-  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR })
+  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @Get('')
   listVendor(@Query() dto: GetVendorsDTO) {
     return this.vendorService.listVendor(dto);
@@ -60,7 +60,7 @@ export class VendorsController {
 
   @ApiBearerAuth(APP.JWT_BEARER)
   @UseGuards(JwtGuard, DbAbilitiesGuard)
-  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR })
+  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @Get('/stats')
   getVendorCount() {
     return this.vendorService.getVendorCount();
@@ -68,7 +68,7 @@ export class VendorsController {
 
   // @ApiBearerAuth(APP.JWT_BEARER)
   // @UseGuards(JwtGuard, DbAbilitiesGuard)
-  // @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR })
+  // @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @ApiParam({ name: 'id', required: true })
   @Get('/:id')
   getVendor(@Param('id') id: UUID | Address,
@@ -88,7 +88,7 @@ export class VendorsController {
 
   @ApiBearerAuth(APP.JWT_BEARER)
   // @UseGuards(JwtGuard, DbAbilitiesGuard)
-  // @CheckAbilities({ actions: ACTIONS.UPDATE, subject: SUBJECTS.VENDOR })
+  // @CheckAbilities({ actions: ACTIONS.UPDATE, subject: SUBJECTS.VENDOR_PLATFORM })
   @ApiParam({ name: 'uuid', required: true })
   @Patch('/update/:uuid')
   updateVendor(@Param('uuid') uuid: UUID, @Body() dto: VendorUpdateDto) {
@@ -97,7 +97,7 @@ export class VendorsController {
 
   @ApiBearerAuth(APP.JWT_BEARER)
   @UseGuards(JwtGuard, DbAbilitiesGuard)
-  @CheckAbilities({ actions: ACTIONS.DELETE, subject: SUBJECTS.VENDOR })
+  @CheckAbilities({ actions: ACTIONS.DELETE, subject: SUBJECTS.VENDOR_PLATFORM })
   @Patch('remove/:vendorId')
   @ApiParam({ name: 'vendorId', required: true })
   async removeVendor(
