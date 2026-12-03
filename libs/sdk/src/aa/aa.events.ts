@@ -65,6 +65,7 @@ export const JOBS = {
     ADD_GROUP: 'aa.jobs.stakeholders.addGroup',
     UPDATE_GROUP: 'aa.jobs.stakeholders.updateGroup',
     DELETE_GROUP: 'aa.jobs.stakeholders.deleteGroup',
+    EXPORT_GROUP: 'aa.jobs.stakeholders.exportGroup',
   },
   BENEFICIARY: {
     ADD_GROUP: 'aa.jobs.beneficiary.addGroup',
@@ -101,6 +102,10 @@ export const JOBS = {
     BACK_FILL: 'aa.jobs.stats.backFill',
     GET_MAP_LOCATION: 'aa.jobs.stats.getMapLocation',
     GET_ONE: 'aa.jobs.stats.getOne',
+  },
+  DASHBOARD_REPORTS: {
+    LIST_REPORTS: 'aa.jobs.dashboard.listReports',
+    EXPORT_FILE: 'aa.jobs.dashboard.exportReport',
   },
   DAILY_MONITORING: {
     ADD: 'aa.jobs.dailyMonitoring.add',
@@ -151,6 +156,7 @@ export const JOBS = {
     EXPORT_PAYOUT_LOGS: 'aa.jobs.payout.exportPayoutLogs',
     EXPORT_PAYOUT_LOGS_PDF_FILE: 'aa.jobs.payout.exportPayoutLogsPdfFile',
     VERIFY_MANUAL_PAYOUT: 'aa.jobs.payout.verifyManualPayout',
+    COMPLETE_PAYOUT: 'aa.jobs.payout.complete'
   },
   INKIND: {
     CREATE: 'aa.jobs.inkinds.create',
@@ -204,6 +210,8 @@ export const JOBS = {
     DISBURSE: 'aa.jobs.chain.disburse',
     SEND_OTP: 'aa.jobs.chain.sendOtp',
     SEND_ASSET: 'aa.jobs.chain.sendAsset',
+    CHECK_OTP: 'aa.jobs.chain.checkOtp',
+    ADD_CVA_EVIDENCE: 'aa.jobs.chain.addCvaEvidence',
     GET_DISBURSEMENT_STATS: 'aa.jobs.chain.getDisbursementStats',
     GET_WALLET_BALANCE: 'aa.jobs.chain.getWalletBalance',
     GET_RAHAT_TOKEN_BALANCE: 'aa.jobs.chain.getRahatTokenBalance',

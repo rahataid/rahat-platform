@@ -14,6 +14,16 @@ export const MS_TRIGGERS_JOBS = {
     GET_BY_LOCATION: 'ms.jobs.triggers.getByLocation',
   },
 
+  CALLBACKS: {
+    ADD: 'ms.jobs.triggers.callbacks.add',
+    GET_ALL: 'ms.jobs.triggers.callbacks.getAll',
+    GET_ONE: 'ms.jobs.triggers.callbacks.getOne',
+    UPDATE: 'ms.jobs.triggers.callbacks.update',
+    REMOVE: 'ms.jobs.triggers.callbacks.remove',
+    GET_LOGS: 'ms.jobs.triggers.callbacks.getLogs',
+    REPLAY: 'ms.jobs.triggers.callbacks.replay',
+  },
+
   PHASES: {
     CREATE: 'ms.jobs.phases.create',
     GET_ONE: 'ms.jobs.phases.getOne',
@@ -93,6 +103,15 @@ export const MS_TRIGGERS_JOBS = {
     GET_ALL: 'ms.jobs.categories.getAll',
     ADD: 'ms.jobs.categories.add',
     REMOVE: 'ms.jobs.categories.remove',
+  },
+  COMMUNICATIONS: {
+    CREATE: 'ms.jobs.communications.create',
+    GET_ALL: 'ms.jobs.communications.getAll',
+    GET_ONE: 'ms.jobs.communications.getOne',
+    UPDATE: 'ms.jobs.communications.update',
+    REMOVE: 'ms.jobs.communications.remove',
+    TRIGGER: 'ms.jobs.communications.trigger',
+    GET_OVERVIEW: 'ms.jobs.communications.getOverview',
   },
   DAILY_MONITORING: {
     ADD: 'ms.jobs.dailyMonitoring.add',
@@ -188,6 +207,50 @@ export const msTriggerActions: ProjectActionFunc = {
 
   // **** triggers end ******//
 
+  // **** trigger callbacks start ******//
+  [MS_ACTIONS.MS_CALLBACKS.ADD]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.ADD }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.GET_ALL]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.GET_ALL }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.GET_ONE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.GET_ONE }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.UPDATE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.UPDATE }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.REMOVE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.REMOVE }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.GET_LOGS]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.GET_LOGS }, payload);
+  },
+
+  [MS_ACTIONS.MS_CALLBACKS.REPLAY]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand({ cmd: MS_TRIGGERS_JOBS.CALLBACKS.REPLAY }, payload);
+  },
+  // **** trigger callbacks end ******//
+
   // // **** phases start ******//
   [MS_ACTIONS.MS_PHASES.CREATE]: (uuid, payload, sendCommand) => {
     payload.appId = uuid || payload.appId;
@@ -248,7 +311,6 @@ export const msTriggerActions: ProjectActionFunc = {
   },
 
   [MS_ACTIONS.MS_PHASES.CONFIGURE_EXTENDED_LOGIC]: (uuid, payload, sendCommand) => {
-    console.log('Configuring extended logic with payload:', payload);
     return sendCommand(
       { cmd: MS_TRIGGERS_JOBS.PHASES.CONFIGURE_EXTENDED_LOGIC },
       payload
@@ -632,6 +694,41 @@ export const msTriggerActions: ProjectActionFunc = {
     return sendCommand({ cmd: MS_TRIGGERS_JOBS.CATEGORIES.REMOVE }, payload);
   },
   // **** activity categories end ******//
+
+  // **** communications start ******//
+  [MS_ACTIONS.MS_COMMUNICATIONS.CREATE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.CREATE }, payload),
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.GET_ALL]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.GET_ALL }, payload),
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.GET_ONE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.GET_ONE }, payload),
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.UPDATE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.UPDATE }, payload),
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.REMOVE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.REMOVE }, payload),
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.TRIGGER]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand(
+      { cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.TRIGGER },
+      payload
+    );
+  },
+
+  [MS_ACTIONS.MS_COMMUNICATIONS.GET_OVERVIEW]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+
+    return sendCommand(
+      { cmd: MS_TRIGGERS_JOBS.COMMUNICATIONS.GET_OVERVIEW },
+      payload
+    );
+  },
+  // **** communications end ******//
 
   // **** daily monitoring start ****//
   [MS_ACTIONS.MS_DAILY_MONITORING.ADD]: (uuid, payload, sendCommand) => {

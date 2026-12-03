@@ -1,3 +1,4 @@
+//rahat-platform/libs/sdk/src/constants/index.ts
 import { RabbitMQModuleOptions } from '@rumsan/rabbitmq';
 
 export const APP_JOBS = {
@@ -5,6 +6,8 @@ export const APP_JOBS = {
   SLACK: 'slack',
   OTP: 'otp',
   NOTIFY: 'notify',
+  PUSH_SEND_FCM: 'push.send_fcm',
+  PUSH_SEND_WEB: 'push.send_web',
 };
 
 export const MS_TIMEOUT = 500000;
@@ -47,6 +50,11 @@ export const SUBJECTS = {
 export const APP = {
   JWT_BEARER: 'JWT',
 };
+
+export const NOTIFICATION_GROUPS = {
+  TRIGGER_STATEMENT: 'trigger_statement',
+  PHASE_ACTIVATION: 'phase_activation',
+} as const;
 
 export const MS_ACTIONS = {
   GROUP: {
@@ -132,6 +140,7 @@ export const MS_ACTIONS = {
   VENDOR: {
     REGISTER: 'vendor.register',
     ASSIGN_TO_PROJECT: 'vendor.assign_to_project',
+    BULK_ASSIGN_TO_PROJECTS: 'vendor.bulk_assign_to_projects',
     LIST_BY_PROJECT: 'vendor.list_by_project',
     UPDATE_IS_VERIFIED: 'vendor.update_is_verified',
     LIST: 'vendor.list',
@@ -228,6 +237,7 @@ export const MS_ACTIONS = {
       ADD_GROUP: 'aaProject.stakeholders.addGroup',
       UPDATE_GROUP: 'aaProject.stakeholders.updateGroup',
       DELETE_GROUP: 'aaProject.stakeholders.deleteGroup',
+      EXPORT_GROUP: 'aaProject.stakeholders.exportGroup',
     },
     CONTRACT: {
       INCREASE_BUDEGET: 'aaProject.contract.increase_budget',
@@ -265,6 +275,10 @@ export const MS_ACTIONS = {
       GET_MAP_LOCATION: 'aaProject.stats.getMapLocation',
       GET_ONE: 'aaProject.stats.getOne',
     },
+    DASHBOARD_REPORTS: {
+      LIST_REPORTS: 'aa.jobs.dashboard.listReports',
+      EXPORT_FILE: 'aa.jobs.dashboard.exportReport',
+    },
     DAILY_MONITORING: {
       ADD: 'aaProject.dailyMonitoring.add',
       GET_ALL: 'aaProject.dailyMonitoring.getAll',
@@ -278,6 +292,8 @@ export const MS_ACTIONS = {
       DISBURSE: 'aa.chain.disburse',
       SEND_OTP: 'aa.chain.sendOtp',
       SEND_ASSET: 'aa.chain.sendAsset',
+      CHECK_OTP: 'aa.chain.checkOtp',
+      ADD_CVA_EVIDENCE: 'aa.chain.addCvaEvidence',
       GET_DISBURSEMENT_STATS: 'aa.chain.getDisbursementStats',
       GET_WALLET_BALANCE: 'aa.chain.getWalletBalance',
       GET_RAHAT_TOKEN_BALANCE: 'aa.chain.getRahatTokenBalance',
@@ -324,6 +340,7 @@ export const MS_ACTIONS = {
       EXPORT_PAYOUT_LOGS: 'aa.jobs.payout.exportPayoutLogs',
       EXPORT_PAYOUT_LOGS_PDF_FILE: 'aa.jobs.payout.exportPayoutLogsPdfFile',
       VERIFY_MANUAL_PAYOUT: 'aa.payout.verifyManualPayout',
+      COMPLETE_PAYOUT: 'aa.payout.complete'
     },
     INKIND: {
       CREATE: 'aa.inkinds.create',
@@ -570,6 +587,15 @@ export const MS_ACTIONS = {
     UPDATE: 'ms.triggers.update',
     GET_BY_LOCATION: 'ms.triggers.getByLocation',
   },
+  MS_CALLBACKS: {
+    ADD: 'ms.triggers.callbacks.add',
+    GET_ALL: 'ms.triggers.callbacks.getAll',
+    GET_ONE: 'ms.triggers.callbacks.getOne',
+    UPDATE: 'ms.triggers.callbacks.update',
+    REMOVE: 'ms.triggers.callbacks.remove',
+    GET_LOGS: 'ms.triggers.callbacks.getLogs',
+    REPLAY: 'ms.triggers.callbacks.replay',
+  },
   MS_REVERT_PHASE: {
     CREATE: 'ms.revertPhase.create',
     GET_ALL: 'ms.revertPhase.getAll',
@@ -654,6 +680,16 @@ export const MS_ACTIONS = {
     REMOVE: 'ms.activityCategories.remove',
   },
 
+  MS_COMMUNICATIONS: {
+    CREATE: 'ms.communications.create',
+    GET_ALL: 'ms.communications.getAll',
+    GET_ONE: 'ms.communications.getOne',
+    UPDATE: 'ms.communications.update',
+    REMOVE: 'ms.communications.remove',
+    TRIGGER: 'ms.communications.trigger',
+    GET_OVERVIEW: 'ms.communications.getOverview',
+  },
+
   MS_DAILY_MONITORING: {
     ADD: 'ms.dailyMonitoring.add',
     GET_ALL: 'ms.dailyMonitoring.getAll',
@@ -691,6 +727,10 @@ export const MS_ACTIONS = {
     CREATE: 'notification.create',
     LIST: 'notification.list',
     GET: 'notification.get',
+    REGISTER_DEVICE: 'app.pushToken.register',
+    UNREGISTER_DEVICE: 'app.pushToken.unregister',
+    REGISTER_WEB_PUSH: 'app.webPush.subscribe',
+    UNREGISTER_WEB_PUSH: 'app.webPush.unsubscribe',
   },
 
   OTP: {

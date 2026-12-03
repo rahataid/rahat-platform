@@ -8,12 +8,13 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { StatsModule } from '@rahat/stats';
 import { BQUEUE } from '@rahataid/sdk';
 import { SettingsModule } from '@rumsan/extensions/settings';
-import { PrismaService } from '@rumsan/prisma';
+import { PrismaModule } from '@rumsan/prisma';
 import {
   AbilityModule,
   AuthsModule,
   RSUserModule,
   RolesModule,
+  SignupModule,
   UsersModule
 } from '@rumsan/user';
 import { BeneficiaryModule } from '../beneficiary/beneficiary.module';
@@ -45,6 +46,7 @@ import { AuthClientModule } from './auth-client.module';
 
 @Module({
   imports: [
+    PrismaModule,
     ConfigModule.forRoot({ isGlobal: true }),
     AuthClientModule,
     BeneficiaryModule,
@@ -67,7 +69,7 @@ import { AuthClientModule } from './auth-client.module';
     ListenersModule,
     AppUsersModule,
     OtpModule,
-    RSUserModule.forRoot([AuthsModule, UsersModule, RolesModule]),
+    RSUserModule.forRoot([AuthsModule, UsersModule, RolesModule, SignupModule.forRoot({ autoApprove: true }),]),
     ProjectModule,
     StatsModule,
     ProcessorsModule,
@@ -95,7 +97,6 @@ import { AuthClientModule } from './auth-client.module';
   controllers: [AppController],
   providers: [
     AppService,
-    PrismaService,
     {
       provide: APP_GUARD,
       useClass: ExternalAppGuard,

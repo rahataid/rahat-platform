@@ -245,6 +245,12 @@ export const aaActions: ProjectActionFunc = {
     payload.appId = uuid || payload.appId;
     return sendCommand({ cmd: AAJobs.STAKEHOLDERS.DELETE_GROUP, uuid }, payload);
   },
+
+  [MS_ACTIONS.AAPROJECT.STAKEHOLDERS.EXPORT_GROUP]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => sendCommand({ cmd: AAJobs.STAKEHOLDERS.EXPORT_GROUP, uuid }, payload),
   // **** Stakeholders groups end ******//
 
   // **** Contract Interactions ****//
@@ -582,6 +588,12 @@ export const aaActions: ProjectActionFunc = {
   [MS_ACTIONS.AAPROJECT.CHAIN.SEND_ASSET]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.CHAIN.SEND_ASSET, uuid }, payload),
 
+  [MS_ACTIONS.AAPROJECT.CHAIN.CHECK_OTP]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.CHAIN.CHECK_OTP, uuid }, payload),
+
+  [MS_ACTIONS.AAPROJECT.CHAIN.ADD_CVA_EVIDENCE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.CHAIN.ADD_CVA_EVIDENCE, uuid }, payload),
+
   [MS_ACTIONS.AAPROJECT.CHAIN.GET_WALLET_BALANCE]: (
     uuid,
     payload,
@@ -731,6 +743,15 @@ export const aaActions: ProjectActionFunc = {
     return sendCommand({ cmd: AAJobs.PAYOUT.VERIFY_MANUAL_PAYOUT, uuid }, payload)
   },
 
+  [MS_ACTIONS.AAPROJECT.PAYOUT.COMPLETE_PAYOUT]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.PAYOUT.COMPLETE_PAYOUT, uuid }, payload)
+  },
+
   [MS_ACTIONS.AAPROJECT.PAYOUT.EXPORT_PAYOUT_LOGS_PDF_FILE]: (
     uuid,
     payload,
@@ -743,6 +764,28 @@ export const aaActions: ProjectActionFunc = {
     );
   },
   // **** Payout end **** //
+  [MS_ACTIONS.AAPROJECT.DASHBOARD_REPORTS.LIST_REPORTS]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
+      { cmd: AAJobs.DASHBOARD_REPORTS.LIST_REPORTS, uuid },
+      payload
+    );
+  },
+  [MS_ACTIONS.AAPROJECT.DASHBOARD_REPORTS.EXPORT_FILE]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
+      { cmd: AAJobs.DASHBOARD_REPORTS.EXPORT_FILE, uuid },
+      payload
+    );
+  },
   // **** Inkind start **** //
   [MS_ACTIONS.AAPROJECT.INKIND.CREATE]: (uuid, payload, sendCommand) => {
     payload.appId = uuid || payload.appId;
