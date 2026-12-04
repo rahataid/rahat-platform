@@ -1,9 +1,11 @@
+//rahat-platform/apps/rahat/src/projects/project.service.ts
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 import { InjectQueue } from '@nestjs/bull';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { ClientProxy } from '@nestjs/microservices';
+import { ClientProxy, RpcException } from '@nestjs/microservices';
+import { ProjectStatus } from '@prisma/client';
 import {
   CreateProjectDto,
   TestKoboImportDto,
@@ -24,7 +26,8 @@ import { JOBS } from '@rahataid/sdk/project/project.events';
 import { PrismaService } from '@rumsan/prisma';
 import { Queue } from 'bull';
 import { UUID } from 'crypto';
-import { switchMap, tap, timeout } from 'rxjs';
+import { firstValueFrom, switchMap, tap, timeout } from 'rxjs';
+import { SeedSettingsDto } from '../app/dto/seed-settings.dto';
 import { RequestContextService } from '../request-context/request-context.service';
 import { createExtrasAndPIIData } from '../utils';
 import { KOBO_FIELD_MAPPINGS } from '../utils/fieldMappings';
@@ -47,13 +50,14 @@ import { CAMBODIA_JOBS } from './actions/cambodia.action';
 import { notificationActions } from './actions/common.action';
 import { commsActions } from './actions/comms.action';
 import { rpActions } from './actions/rp.action';
-import { userRequiredActions } from './actions/user-required.action';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const CAMBODIA_COUNTRY_CODE = '+855';
 
 @Injectable()
 export class ProjectService {
+  private readonly logger = new Logger(ProjectService.name)
+
   constructor(
     private prisma: PrismaService,
     private eventEmitter: EventEmitter2,
@@ -97,6 +101,7 @@ export class ProjectService {
   }
 
   async findOne(uuid: UUID) {
+    this.logger.log(`fetching one group with uuid:${uuid}`)
     return this.prisma.project.findUnique({
       where: {
         uuid,
@@ -166,16 +171,12 @@ export class ProjectService {
     user: any
   ) {
     try {
-      console.log('CMD', cmd);
-      const requiresUser = userRequiredActions.has(action);
-      console.log({ requiresUser });
-      console.log('Payload', payload);
-      console.log('User', user);
-
+      this.logger.log(`Project action ${JSON.stringify(cmd)} by ${user?.name}`)
+      // const requiresUser = userRequiredActions.has(action);
       return client
         .send(cmd, {
           ...payload,
-          ...(requiresUser && { user }),
+          ...({ user }),
         })
         .pipe(
           timeout(timeoutValue),
@@ -184,7 +185,7 @@ export class ProjectService {
           })
         );
     } catch (err) {
-      console.log('Err', err);
+      this.logger.error('Err', err);
     }
   }
 
@@ -193,12 +194,14 @@ export class ProjectService {
 
     if (trigger) payload.trigger = trigger;
 
-    const res = await this.metaTransactionQueue.add(
+    const job = await this.metaTransactionQueue.add(
       JOBS.META_TRANSACTION.ADD_QUEUE,
       payload
     );
 
-    return { txHash: res.data.hash, status: res.data.status };
+    const res = await job.finished();
+
+    return { txHash: res.hash, status: res.status };
   }
 
   async sendSucessMessage(uuid, payload) {
@@ -223,8 +226,12 @@ export class ProjectService {
     };
 
     const actionFunc = actions[action];
+
     if (!actionFunc) {
-      throw new Error('Please provide a valid action!');
+      throw new RpcException({
+        message: 'Please provide a valid action!',
+        code: 'INVALID_ACTION',
+      });
     }
     return await actionFunc(null, payload, (...args) =>
       this.sendCommand(args[0], args[1], args[2], this.client, action, user)
@@ -268,7 +275,10 @@ export class ProjectService {
 
     const actionFunc = actions[action];
     if (!actionFunc) {
-      throw new Error('Please provide a valid action!');
+      throw new RpcException({
+        message: 'Please provide a valid action!',
+        code: 'INVALID_ACTION',
+      });
     }
     return await actionFunc(uuid, payload, (...args) =>
       this.sendCommand(args[0], args[1], args[2], this.client, action, user)
@@ -334,6 +344,57 @@ export class ProjectService {
       );
   }
 
+  async setupAAProject(uuid: UUID, dto: SeedSettingsDto) {
+    this.logger.log(`start project setup step of project with uuid: ${uuid}`)
+    const project = await this.prisma.project.findUnique({
+      where: {
+        uuid
+      }
+    })
+    if (!project) {
+      throw new RpcException({
+        message: `Project with uuid: ${uuid} not found`,
+        code: 'PROJECT_NOT_FOUND',
+        params: { uuid },
+      });
+    }
+
+    if (project.status !== ProjectStatus.NOT_READY) {
+      throw new RpcException({
+        message: `Settings cannot be updated once the project status is '${project.status}'. Only projects with status 'NOT_READY' can have their settings updated.`,
+        code: 'PROJECT_STATUS_CANNOT_UPDATE_SETTINGS',
+        params: { status: project.status },
+      });
+    }
+
+    let response;
+    try {
+      response = await firstValueFrom(
+        this.client
+          .send({ cmd: 'rahat.jobs.settings.update', uuid }, { settings: dto.settings, projectId: uuid })
+          .pipe(timeout(MS_TIMEOUT))
+      );
+    } catch (err: any) {
+      this.logger.error(
+        `AA settings update failed for project uuid: ${uuid} - ${err?.message || err}`
+      );
+      throw new RpcException({
+        message: `Failed to update AA settings for project uuid: ${uuid}. ${err?.message || ''}`,
+        code: 'AA_SETTINGS_UPDATE_FAILED',
+        params: { uuid, err: err?.message || '' },
+      });
+    }
+
+    if (response) {
+      return this.prisma.project.update({
+        where: { uuid },
+        data: { status: ProjectStatus.ACTIVE },
+      });
+    }
+
+    return response;
+  }
+
   // TODO: fix cambodia specific country code
   async importKoboBeneficiary(uuid: UUID, data: any) {
     const benef: any = this.mapKoboFields(data);
@@ -352,11 +413,9 @@ export class ProjectService {
         .split(' ')
         .map((item: string) => item.trim().toUpperCase());
     }
-    console.log({ NODE_ENV });
     if (NODE_ENV === 'production') {
       benef.phone = `${CAMBODIA_COUNTRY_CODE}${benef.phone}`;
     } else benef.phone = `+${benef.phone}`;
-    console.log('Beneficiary Phone', benef.phone);
 
     const { piiData, type, ...rest } = createExtrasAndPIIData(benef);
     const extrasPayload = {
@@ -382,7 +441,6 @@ export class ProjectService {
       data: koboPayload,
     });
     const piiExist = await this.checkPiiPhone(benef.phone);
-    console.log({ piiExist });
     if (piiExist) {
       const discardedPayload = {
         ...piiData,
@@ -468,7 +526,7 @@ export class ProjectService {
   }
 
   async checkPiiPhone(phone: string) {
-    return this.prisma.beneficiaryPii.findUnique({
+    return this.prisma.beneficiaryPii.findFirst({
       where: {
         phone,
       },
@@ -490,7 +548,6 @@ export class ProjectService {
   }
 
   async sendTestMsg(uuid: UUID) {
-    console.log({ uuid });
     return this.client
       .send({ cmd: 'rahat.jobs.test', uuid }, { msg: 'This is test msg!' })
       .pipe(timeout(MS_TIMEOUT));

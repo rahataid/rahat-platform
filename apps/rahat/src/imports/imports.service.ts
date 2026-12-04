@@ -2,7 +2,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { HttpService } from '@nestjs/axios';
 import { InjectQueue } from '@nestjs/bull';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { BQUEUE } from '@rahataid/sdk';
 import { BeneficiaryJobs } from '@rahataid/sdk/beneficiary';
 import { SettingsService } from '@rumsan/extensions/settings';
@@ -17,6 +17,8 @@ import {
   MAX_GROUP_NAME_LENGTH,
   R2_IMPORTS_PREFIX,
   SIGNED_URL_EXPIRY_SECONDS,
+  STATS_RECOMPUTE_DELAY_MS,
+  STATS_RECOMPUTE_JOB_ID,
 } from './imports.constants';
 
 interface R2Config {
@@ -27,6 +29,7 @@ interface R2Config {
 }
 
 const paginate: PaginatorTypes.PaginateFunction = paginator({ perPage: DEFAULT_PER_PAGE });
+
 
 @Injectable()
 export class ImportsService {
@@ -39,7 +42,8 @@ export class ImportsService {
     private readonly settingsService: SettingsService,
     private readonly httpService: HttpService,
     @InjectQueue(BQUEUE.RAHAT_IMPORT) private readonly importQueue: Queue,
-  ) {}
+    @InjectQueue(BQUEUE.RAHAT_BENEFICIARY) private readonly beneficiaryQueue: Queue,
+  ) { }
 
   private async getR2Config(): Promise<R2Config> {
     if (this.r2Config) return this.r2Config;
@@ -198,13 +202,30 @@ export class ImportsService {
     });
   }
 
+  async scheduleStatsRefresh() {
+    return this.beneficiaryQueue.add(
+      BeneficiaryJobs.UPDATE_STATS,
+      { projectUUID: null },
+      {
+        jobId: STATS_RECOMPUTE_JOB_ID,
+        delay: STATS_RECOMPUTE_DELAY_MS,
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
+    );
+  }
+
   async startImport(uuid: string) {
     const record = await this.prisma.beneficiaryImport.findUniqueOrThrow({
       where: { uuid },
     });
 
     if (record.status !== 'NEW') {
-      throw new Error(`Import ${uuid} is not in NEW status (current: ${record.status})`);
+      throw new BadRequestException({
+        message: `Import ${uuid} is not in NEW status (current: ${record.status})`,
+        code: 'IMPORT_NOT_IN_NEW_STATUS',
+        params: { uuid, status: record.status },
+      });
     }
 
     // Update status to PROCESSING
@@ -284,7 +305,11 @@ export class ImportsService {
     const errorFileR2Key = extras.errorFileR2Key;
 
     if (!errorFileR2Key) {
-      throw new NotFoundException(`No error file found for import ${uuid}`);
+      throw new NotFoundException({
+        message: `No error file found for import ${uuid}`,
+        code: 'IMPORT_ERROR_FILE_NOT_FOUND',
+        params: { uuid },
+      });
     }
 
     const [s3Client, { bucket }] = await Promise.all([this.getS3Client(), this.getR2Config()]);
