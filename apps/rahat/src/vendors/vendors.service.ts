@@ -12,6 +12,7 @@ import {
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 import {
+  BulkVendorAssignToProjectDto,
   GetVendorOtp,
   VendorAddToProjectDto,
   VendorPasswordRegisterDto,
@@ -30,11 +31,8 @@ import { CONSTANTS } from '@rumsan/sdk/constants/index';
 import { Service } from '@rumsan/sdk/enums';
 import { Request } from '@rumsan/sdk/types';
 
-import {
-  AuthsService,
-  CurrentUserInterface,
-  SignupsService,
-} from '@rumsan/user';
+import { SsePublisherService } from '@rahataid/sse';
+import { AuthsService, CurrentUserInterface, SignupsService } from '@rumsan/user';
 import { decryptChallenge } from '@rumsan/user/lib/utils/challenge.utils';
 import { getSecret } from '@rumsan/user/lib/utils/config.utils';
 import { getServiceTypeByAddress } from '@rumsan/user/lib/utils/service.utils';
@@ -48,6 +46,7 @@ import { DatabaseWalletStorage } from '../wallet/storages/database.storage';
 import { WalletService } from '../wallet/wallet.service';
 import { GetVendorsDTO } from './dto/get-vendors.dto';
 import { handleMicroserviceCall } from './handleMicroServiceCall.util';
+
 
 const paginate: PaginatorTypes.PaginateFunction = paginator({ perPage: 20 });
 
@@ -74,6 +73,8 @@ export class VendorsService {
     private readonly eventEmitter: EventEmitter2,
     private readonly signUpService: SignupsService,
     private readonly walletService: WalletService,
+    private readonly ssePublisher: SsePublisherService,
+
 
     @Inject(ProjectContants.ELClient) private readonly client: ClientProxy
   ) { }
@@ -586,7 +587,10 @@ export class VendorsService {
             },
           },
         });
-        console.log('Vendor successfully assigned to the project:');
+
+        this.ssePublisher.publishEvent('vendor.event', createRes);
+
+        console.log('Vendor successfully assigned to the project:', createRes);
       },
       onError: (error) => {
         console.error('Error syncing vendor to project:', error);
@@ -629,6 +633,127 @@ export class VendorsService {
         },
       },
     });
+  }
+
+  async bulkAssignToProject(dto: BulkVendorAssignToProjectDto) {
+    const { vendorIds, projectIds } = dto;
+    const uniqueVendorIds = [...new Set(vendorIds)];
+    const uniqueProjectIds = [...new Set(projectIds)];
+    const vendorUsers = await this.prisma.user.findMany({
+      where: { uuid: { in: uniqueVendorIds } },
+    });
+    const userRoles = await this.prisma.userRole.findMany({
+      where: { userId: { in: vendorUsers.map((vendor) => vendor.id) } },
+      include: {
+        Role: {
+          select: { name: true },
+        },
+      },
+    });
+    const vendorUserIds = new Set(
+      userRoles
+        .filter((userRole) => userRole.Role.name === UserRoles.VENDOR)
+        .map((userRole) => userRole.userId)
+    );
+    const vendors = vendorUsers.filter((vendor) =>
+      vendorUserIds.has(vendor.id)
+    );
+
+    if (vendors.length !== uniqueVendorIds.length)
+      throw new BadRequestException({
+        message: 'Not a vendor',
+        code: 'USER_IS_NOT_A_VENDOR',
+      });
+
+    // Check for already assigned vendors to projects
+    const assignedVendors = await this.prisma.projectVendors.findMany({
+      where: {
+        projectId: { in: uniqueProjectIds },
+        vendorId: { in: uniqueVendorIds },
+      },
+      // select: { projectId: true, vendorId: true },
+    });
+
+    // Create a set of strings in the format "projectId:vendorId" for quick lookup
+    const assignedPairs = new Set(
+      assignedVendors.map(({ projectId, vendorId }) => `${projectId}:${vendorId}`)
+    );
+
+    const results = [];
+    for (const projectId of uniqueProjectIds) {
+      // Filter out vendors that are already assigned to this project
+      const newVendors = vendors.filter(
+        ({ uuid }) => !assignedPairs.has(`${projectId}:${uuid}`)
+      );
+
+      // If no new vendors to assign, skip this project and add a message to results
+      if (newVendors.length === 0) {
+        results.push({
+          projectId,
+          message: 'All requested vendors are already assigned to this project.',
+          skipped: true,
+        });
+        continue;
+      }
+      // Send the bulk assignment request to the microservice
+      const projectResponse = await handleMicroserviceCall({
+        client: this.client.send(
+          { cmd: VendorJobs.BULK_ASSIGN_TO_PROJECTS, uuid: projectId },
+          newVendors.map((vendor) => ({
+            uuid: vendor.uuid,
+            walletAddress: vendor.wallet,
+            vendor,
+          }))
+        ),
+        onSuccess: async (response) => {
+          const createRes = await this.prisma.projectVendors.createMany({
+            data: newVendors.map((vendor) => ({
+              projectId,
+              vendorId: vendor.uuid,
+              extras: {
+                projectVendorIdentifier: response.find(
+                  (projectVendor: { uuid: string; id: number }) =>
+                    projectVendor.uuid === vendor.uuid
+                )?.id,
+              },
+            })),
+            skipDuplicates: true,
+          });
+        },
+        onError: (error) => {
+          console.error('Error syncing vendors to project:', error);
+        }
+      },
+
+      );
+
+      // After assigning vendors, trigger the project stats calculation microservice call
+      await handleMicroserviceCall({
+        client: this.client.send(
+          { cmd: 'rahat.jobs.projects.calculate_stats' },
+          { projectUUID: projectId }
+        ),
+        onError: (error) => {
+          throw new RpcException({
+            message: 'Microservice call failed: ' + error.message,
+            code: 'MICROSERVICE_CALL_FAILED',
+            params: { message: error.message },
+          });
+        },
+      });
+
+      results.push({ projectId, response: projectResponse });
+    }
+
+    if (results.every((result) => result.skipped)) {
+      throw new BadRequestException({
+        message:
+          'All requested vendor(s) are already assigned to the specified projects.',
+        code: 'NO_NEW_VENDOR_ASSIGNMENTS',
+      });
+    }
+
+    return results;
   }
 
   async getVendorAssignedToProject(vendorId: string, projectId: string) {
@@ -1141,12 +1266,14 @@ export class VendorsService {
         code: 'PROJECT_VENDOR_NOT_FOUND',
       });
 
-    await this.prisma.projectVendors.deleteMany({
+    const result = await this.prisma.projectVendors.deleteMany({
       where: {
         projectId: projectId,
         vendorId: uuid,
       },
     });
+
+    this.ssePublisher.publishEvent('vendor.event', result);
 
     return this.client.send({ cmd: VendorJobs.REMOVE }, uuid);
   }

@@ -44,7 +44,9 @@ export const SUBJECTS = {
   BENEFICIARY: 'beneficiary',
   PROJECT: 'project',
   VENDOR: 'vendor',
+  VENDOR_PLATFORM: 'platform_vendor',
   PUBLIC: 'public',
+  SETTINGS: 'settings',
 };
 
 export const APP = {
@@ -140,6 +142,7 @@ export const MS_ACTIONS = {
   VENDOR: {
     REGISTER: 'vendor.register',
     ASSIGN_TO_PROJECT: 'vendor.assign_to_project',
+    BULK_ASSIGN_TO_PROJECTS: 'vendor.bulk_assign_to_projects',
     LIST_BY_PROJECT: 'vendor.list_by_project',
     UPDATE_IS_VERIFIED: 'vendor.update_is_verified',
     LIST: 'vendor.list',
@@ -262,10 +265,14 @@ export const MS_ACTIONS = {
       REGENERATE_QR_PDF: 'aaProject.beneficiary.regenerateQrPdf',
       GET_QR_PDF: 'aaProject.beneficiary.getQrPdf',
       EXPORT_GROUP_EXCEL: 'aaProject.beneficiary.exportGroupExcel',
-      REVOKE_SPONSORSHIP_FOR_GROUP: 'aaProject.beneficiary.revokeSponsorshipForGroup',
-      RETRY_SPONSORSHIP_FOR_GROUP: 'aaProject.beneficiary.retrySponsorshipForGroup',
-      SPONSOR_BENEFICIARY_GROUP: 'aaProject.beneficiary.sponsorBeneficiaryGroup',
-      GET_SPONSORSHIP_STATUS_FOR_GROUP: 'aaProject.beneficiary.getSponsorshipStatusForGroup',
+      REVOKE_SPONSORSHIP_FOR_GROUP:
+        'aaProject.beneficiary.revokeSponsorshipForGroup',
+      RETRY_SPONSORSHIP_FOR_GROUP:
+        'aaProject.beneficiary.retrySponsorshipForGroup',
+      SPONSOR_BENEFICIARY_GROUP:
+        'aaProject.beneficiary.sponsorBeneficiaryGroup',
+      GET_SPONSORSHIP_STATUS_FOR_GROUP:
+        'aaProject.beneficiary.getSponsorshipStatusForGroup',
       GET_PAYOUT_MODE: 'aaProject.beneficiary.getPayoutMode',
     },
     STATS: {
@@ -273,6 +280,10 @@ export const MS_ACTIONS = {
       BACK_FILL: 'aaProject.stats.backFill',
       GET_MAP_LOCATION: 'aaProject.stats.getMapLocation',
       GET_ONE: 'aaProject.stats.getOne',
+    },
+    DASHBOARD_REPORTS: {
+      LIST_REPORTS: 'aa.jobs.dashboard.listReports',
+      EXPORT_FILE: 'aa.jobs.dashboard.exportReport',
     },
     DAILY_MONITORING: {
       ADD: 'aaProject.dailyMonitoring.add',
@@ -290,6 +301,7 @@ export const MS_ACTIONS = {
       SEND_ASSET: 'aa.chain.sendAsset',
       CHECK_OTP: 'aa.chain.checkOtp',
       ADD_CVA_EVIDENCE: 'aa.chain.addCvaEvidence',
+      ADD_INKIND_EVIDENCE: 'aa.chain.addInkindEvidence',
       GET_DISBURSEMENT_STATS: 'aa.chain.getDisbursementStats',
       GET_WALLET_BALANCE: 'aa.chain.getWalletBalance',
       GET_RAHAT_TOKEN_BALANCE: 'aa.chain.getRahatTokenBalance',
@@ -336,7 +348,7 @@ export const MS_ACTIONS = {
       EXPORT_PAYOUT_LOGS: 'aa.jobs.payout.exportPayoutLogs',
       EXPORT_PAYOUT_LOGS_PDF_FILE: 'aa.jobs.payout.exportPayoutLogsPdfFile',
       VERIFY_MANUAL_PAYOUT: 'aa.payout.verifyManualPayout',
-      COMPLETE_PAYOUT: 'aa.payout.complete'
+      COMPLETE_PAYOUT: 'aa.payout.complete',
     },
     INKIND: {
       CREATE: 'aa.inkinds.create',
@@ -364,13 +376,18 @@ export const MS_ACTIONS = {
       SEND_BENEFICIARY_OTP: 'aaProject.inkinds.sendBeneficiaryOtp',
       VALIDATE_BENEFICIARY_OTP: 'aaProject.inkinds.validateBeneficiaryOtp',
       BENEFICIARY_INKIND_DETAILS: 'aaProject.beneficiary.inKindsDetails',
-      GET_OFFLINE_BENEFICIARY_INKIND_BY_VENDOR: 'aaProject.inkinds.getAllOfflineBeneficiaryByVendor',
-      REDEEM_OFFLINE_INKIND_BY_VENDOR: 'aaProject.inkinds.syncOfflineRedemptions',
-      GET_VENDOR_AVAILABLE_INKIND_DETAILS: 'aaProject.inkinds.getVendorAvailableInkindsDetails',
+      GET_OFFLINE_BENEFICIARY_INKIND_BY_VENDOR:
+        'aaProject.inkinds.getAllOfflineBeneficiaryByVendor',
+      REDEEM_OFFLINE_INKIND_BY_VENDOR:
+        'aaProject.inkinds.syncOfflineRedemptions',
+      GET_VENDOR_AVAILABLE_INKIND_DETAILS:
+        'aaProject.inkinds.getVendorAvailableInkindsDetails',
       CREATE_VENDOR_REDEMPTION: 'aaProject.inkinds.createVendorRedemption',
       GET_VENDOR_REDEMPTIONS: 'aaProject.inkinds.getVendorRedemptions',
-      UPDATE_VENDOR_REDEMPTION_STATUS: 'aaProject.inkinds.updateVendorRedemptionStatus',
-      UPDATE_VENDOR_REDEMPTION_TX_HASH: 'aaProject.inkinds.updateVendorRedemptionTxHash'
+      UPDATE_VENDOR_REDEMPTION_STATUS:
+        'aaProject.inkinds.updateVendorRedemptionStatus',
+      UPDATE_VENDOR_REDEMPTION_TX_HASH:
+        'aaProject.inkinds.updateVendorRedemptionTxHash',
     },
     VENDOR: {
       // Remove after test
@@ -436,7 +453,7 @@ export const MS_ACTIONS = {
       GET_ALL_VALID: 'aaProject.groupCashTransfer.getAllValid',
       GET_GCT_DATA: 'aaProject.groupCashTransfer.getGCTData',
       UPDATE_GROUP_RECORD: 'aaProject.groupCashTransfer.updateRecord',
-      SEND_OTP: 'aaProject.groupCashTransfer.sendOtp'
+      SEND_OTP: 'aaProject.groupCashTransfer.sendOtp',
     },
     MULTISIG: {
       GET_SAFE_OWNER: 'aa.getSafeOwner',
@@ -583,6 +600,15 @@ export const MS_ACTIONS = {
     UPDATE: 'ms.triggers.update',
     GET_BY_LOCATION: 'ms.triggers.getByLocation',
   },
+  MS_CALLBACKS: {
+    ADD: 'ms.triggers.callbacks.add',
+    GET_ALL: 'ms.triggers.callbacks.getAll',
+    GET_ONE: 'ms.triggers.callbacks.getOne',
+    UPDATE: 'ms.triggers.callbacks.update',
+    REMOVE: 'ms.triggers.callbacks.remove',
+    GET_LOGS: 'ms.triggers.callbacks.getLogs',
+    REPLAY: 'ms.triggers.callbacks.replay',
+  },
   MS_REVERT_PHASE: {
     CREATE: 'ms.revertPhase.create',
     GET_ALL: 'ms.revertPhase.getAll',
@@ -725,8 +751,8 @@ export const MS_ACTIONS = {
     SEND_BULK_OTP: 'otp.sendBulkOtp',
   },
   HEALTH: {
-    CHECK: 'health.getcheck'
-  }
+    CHECK: 'health.getcheck',
+  },
 };
 
 export const RABBIT_MQ = {
@@ -740,3 +766,6 @@ export const queueOptions: RabbitMQModuleOptions['queues'] = [
     options: {},
   },
 ];
+export const SSE_CHANNELS = {
+  LISTENER: 'sse:listener',
+};

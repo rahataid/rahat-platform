@@ -602,6 +602,9 @@ export const aaActions: ProjectActionFunc = {
   [MS_ACTIONS.AAPROJECT.CHAIN.ADD_CVA_EVIDENCE]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.CHAIN.ADD_CVA_EVIDENCE, uuid }, payload),
 
+  [MS_ACTIONS.AAPROJECT.CHAIN.ADD_INKIND_EVIDENCE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.CHAIN.ADD_INKIND_EVIDENCE, uuid }, payload),
+
   [MS_ACTIONS.AAPROJECT.CHAIN.GET_WALLET_BALANCE]: (
     uuid,
     payload,
@@ -636,14 +639,19 @@ export const aaActions: ProjectActionFunc = {
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.STELLAR.GET_VENDOR_STATS, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.STELLAR.GET_VENDOR_STATS, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.STELLAR.GET_REDEMPTION_REQUEST]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.STELLAR.GET_REDEMPTION_REQUEST, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.STELLAR.GET_REDEMPTION_REQUEST, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.STELLAR.RAHAT_FAUCET]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.STELLAR.RAHAT_FAUCET, uuid }, payload),
@@ -778,6 +786,28 @@ export const aaActions: ProjectActionFunc = {
     );
   },
   // **** Payout end **** //
+  [MS_ACTIONS.AAPROJECT.DASHBOARD_REPORTS.LIST_REPORTS]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
+      { cmd: AAJobs.DASHBOARD_REPORTS.LIST_REPORTS, uuid },
+      payload
+    );
+  },
+  [MS_ACTIONS.AAPROJECT.DASHBOARD_REPORTS.EXPORT_FILE]: (
+    uuid,
+    payload,
+    sendCommand
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
+      { cmd: AAJobs.DASHBOARD_REPORTS.EXPORT_FILE, uuid },
+      payload
+    );
+  },
   // **** Inkind start **** //
   [MS_ACTIONS.AAPROJECT.INKIND.CREATE]: (uuid, payload, sendCommand) => {
     payload.appId = uuid || payload.appId;
@@ -958,74 +988,102 @@ export const aaActions: ProjectActionFunc = {
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.INKIND.GET_VENDOR_AVAILABLE_INKIND_DETAILS, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.INKIND.CREATE_VENDOR_REDEMPTION]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.INKIND.CREATE_VENDOR_REDEMPTION, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.INKIND.CREATE_VENDOR_REDEMPTION, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.INKIND.GET_VENDOR_REDEMPTIONS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.INKIND.GET_VENDOR_REDEMPTIONS, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.INKIND.GET_VENDOR_REDEMPTIONS, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.INKIND.UPDATE_VENDOR_REDEMPTION_STATUS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.INKIND.UPDATE_VENDOR_REDEMPTION_STATUS, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.INKIND.UPDATE_VENDOR_REDEMPTION_TX_HASH]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.INKIND.UPDATE_VENDOR_REDEMPTION_TX_HASH, uuid },
       payload
-    ),
+    );
+  },
 
   // **** grievance start **** //
-  [MS_ACTIONS.AAPROJECT.GRIEVANCES.CREATE]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.CREATE, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.GRIEVANCES.CREATE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.CREATE, uuid }, payload);
+  },
 
-  [MS_ACTIONS.AAPROJECT.GRIEVANCES.LIST]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.LIST, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.GRIEVANCES.LIST]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.LIST, uuid }, payload);
+  },
 
-  [MS_ACTIONS.AAPROJECT.GRIEVANCES.GET]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.GET, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.GRIEVANCES.GET]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.GET, uuid }, payload);
+  },
 
-  [MS_ACTIONS.AAPROJECT.GRIEVANCES.UPDATE]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.UPDATE, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.GRIEVANCES.UPDATE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.UPDATE, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.GRIEVANCES.UPDATE_STATUS]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GRIEVANCES.UPDATE_STATUS, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.UPDATE_STATUS, uuid }, payload);
+  },
 
-  [MS_ACTIONS.AAPROJECT.GRIEVANCES.REMOVE]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.REMOVE, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.GRIEVANCES.REMOVE]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GRIEVANCES.REMOVE, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.GRIEVANCES.GET_OVERVIEW_STATS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.GRIEVANCES.GET_OVERVIEW_STATS, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
+      { cmd: AAJobs.GRIEVANCES.GET_OVERVIEW_STATS, uuid },
+      payload
+    );
+  },
   // **** grievance end **** //
 
   // **** ivr templates start **** //
@@ -1122,133 +1180,170 @@ export const aaActions: ProjectActionFunc = {
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.CREATE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.CREATE, uuid }, payload);
+  },
 
   // Update details for the group cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.UPDATE]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.UPDATE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.UPDATE, uuid }, payload);
+  },
 
   // Delete the GCT
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.DELETE]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.DELETE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.DELETE, uuid }, payload);
+  },
 
   // Fetch details for cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET, uuid }, payload);
+  },
 
   // Get details of one specific cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET_ONE]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET_ONE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET_ONE, uuid }, payload);
+  },
 
   // Allocate fund to a single cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.ALLOCATE_FUND]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.ALLOCATE_FUND, uuid },
       payload
-    ),
+    );
+  },
 
   // Disburse funds for the cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.DISBURSE]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.DISBURSE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.DISBURSE, uuid }, payload);
+  },
 
   // Confirm the disbursement of funds for the cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.CONFIRM_DISBURSE]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.CONFIRM_DISBURSE, uuid },
       payload
-    ),
+    );
+  },
 
   // Get all the allocated fund records of the cash transfer groups
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET_RECORDS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET_RECORDS, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.GET_RECORDS, uuid }, payload);
+  },
 
   // Get one details of the allocated fund for the cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET_ONE_RECORD]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.GET_ONE_RECORD, uuid },
       payload
-    ),
+    );
+  },
 
   // Validate bank account of the cash transfer group
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.VALIDATE_BANK_ACCOUNT]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.VALIDATE_BANK_ACCOUNT, uuid },
       payload
-    ),
+    );
+  },
 
   // Get all valid groups which are eligible for assigning funds
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET_ALL_VALID]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.GET_ALL_VALID, uuid },
       payload
-    ),
+    );
+  },
 
   // Update the allocation of funds
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.UPDATE_GROUP_RECORD]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.UPDATE_GROUP_RECORD, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.SEND_OTP]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.SEND_OTP, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.GROUP_CASH_TRANSFER.SEND_OTP, uuid }, payload);
+  },
 
   // Get an overview data for GCT related queries
   [MS_ACTIONS.AAPROJECT.GROUP_CASH_TRANSFER.GET_GCT_DATA]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.GROUP_CASH_TRANSFER.GET_GCT_DATA, uuid },
       payload
-    ),
+    );
+  },
 
   // **** group cash transfer end **** //
 
@@ -1257,76 +1352,100 @@ export const aaActions: ProjectActionFunc = {
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.VENDOR.TEST_OFFLINE_PAYOUT, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.TEST_OFFLINE_PAYOUT, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.FETCH_OFFLINE_BENEFICIARIES]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.VENDOR.FETCH_OFFLINE_BENEFICIARIES, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.SYNC_OFFLINE_DATA]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.VENDOR.SYNC_OFFLINE_DATA, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.SYNC_OFFLINE_DATA, uuid }, payload);
+  },
 
-  [MS_ACTIONS.AAPROJECT.VENDOR.BATCH_TRANSFER]: (uuid, payload, sendCommand) =>
-    sendCommand({ cmd: AAJobs.VENDOR.BATCH_TRANSFER, uuid }, payload),
+  [MS_ACTIONS.AAPROJECT.VENDOR.BATCH_TRANSFER]: (uuid, payload, sendCommand) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.BATCH_TRANSFER, uuid }, payload);
+  },
 
   // **** Token Redemption start **** //
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.CREATE]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.CREATE, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.CREATE, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.GET]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.GET, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.GET, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.UPDATE_STATUS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.UPDATE_STATUS, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.LIST]: (
     uuid,
     payload,
     sendCommand
-  ) => sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.LIST, uuid }, payload),
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand({ cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.LIST, uuid }, payload);
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.GET_VENDOR_REDEMPTIONS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.GET_VENDOR_REDEMPTIONS, uuid },
       payload
-    ),
+    );
+  },
 
   [MS_ACTIONS.AAPROJECT.VENDOR.TOKEN_REDEMPTION.GET_STATS]: (
     uuid,
     payload,
     sendCommand
-  ) =>
-    sendCommand(
+  ) => {
+    payload.appId = uuid || payload.appId;
+    return sendCommand(
       { cmd: AAJobs.VENDOR.TOKEN_REDEMPTION.GET_STATS, uuid },
       payload
-    ),
+    );
+  },
   // **** Token Redemption end **** //
 
   // **** Vendor end **** //
