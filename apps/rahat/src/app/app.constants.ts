@@ -23,6 +23,8 @@ export const ABILITY_ACTIONS = {
   DOWNLOAD: 'download',
   ACTIVATE: 'activate',
   REVERT: 'revert',
+  DISBURSE: 'disburse',
+  DISBURSE_ALL: 'disburse all',
 };
 
 export const SITE_INFO = {
