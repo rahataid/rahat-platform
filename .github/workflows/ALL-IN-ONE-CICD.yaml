@@ -563,6 +563,8 @@ jobs:
         with:
           ref: ${{ needs.resolve-config.outputs.target_sha }}
 
+    
+
       # -----------------------------
       # Vault Import
       # -----------------------------
@@ -573,8 +575,8 @@ jobs:
           url: ${{ secrets.VAULT_URL }}
           token: ${{ secrets.VAULT_TOKEN }}
           secrets: |
-            github/general/docker/esatya username | DOCKERHUB_USERNAME ;
-            github/general/docker/esatya password | DOCKERHUB_TOKEN ;
+            github/data/general/docker/esatya username | DOCKERHUB_USERNAME ;
+            github/data/general/docker/esatya password | DOCKERHUB_TOKEN ;
 
       # -----------------------------
       # Node + PNPM Setup
