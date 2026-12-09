@@ -262,7 +262,9 @@ export class ImportProcessor {
                     chainType: wallet.chain,
                     config: { privateKey: wallet.privateKey, address: wallet.address, chain: wallet.chain },
                   },
-                  update: {},
+                  update: {
+                    entityId: beneficiary.uuid
+                  },
                 });
               }
             }
