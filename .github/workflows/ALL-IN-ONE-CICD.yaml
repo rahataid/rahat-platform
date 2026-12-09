@@ -563,6 +563,21 @@ jobs:
         with:
           ref: ${{ needs.resolve-config.outputs.target_sha }}
 
+    
+
+      # -----------------------------
+      # Vault Import
+      # -----------------------------
+      - name: Import Secrets from Vault
+        id: vault
+        uses: hashicorp/vault-action@v2.4.0
+        with:
+          url: ${{ secrets.VAULT_URL }}
+          token: ${{ secrets.VAULT_TOKEN }}
+          secrets: |
+            github/data/general/docker/esatya username | DOCKERHUB_USERNAME ;
+            github/data/general/docker/esatya password | DOCKERHUB_TOKEN ;
+
       # -----------------------------
       # Node + PNPM Setup
       # -----------------------------
@@ -594,18 +609,7 @@ jobs:
       - name: Build Application
         run: npx nx build ${{ matrix.app }}
 
-      # -----------------------------
-      # Vault Import
-      # -----------------------------
-      - name: Import Secrets from Vault
-        id: vault
-        uses: hashicorp/vault-action@v2.4.0
-        with:
-          url: ${{ secrets.VAULT_URL }}
-          token: ${{ secrets.VAULT_TOKEN }}
-          secrets: |
-            github/data/general/docker/esatya username | DOCKERHUB_USERNAME ;
-            github/data/general/docker/esatya password | DOCKERHUB_TOKEN ;
+     
 
       # -----------------------------
       # Docker Setup
