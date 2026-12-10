@@ -587,6 +587,9 @@ export const aaActions: ProjectActionFunc = {
   [MS_ACTIONS.AAPROJECT.CHAIN.DISBURSE]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.CHAIN.DISBURSE, uuid }, payload),
 
+  [MS_ACTIONS.AAPROJECT.CHAIN.SYNC_DISBURSE]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.CHAIN.SYNC_DISBURSE, uuid }, payload),
+
   [MS_ACTIONS.AAPROJECT.CHAIN.SEND_OTP]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: AAJobs.CHAIN.SEND_OTP, uuid }, payload),
 

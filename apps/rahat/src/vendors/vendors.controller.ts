@@ -8,7 +8,7 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards
+  UseGuards,
 } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
@@ -38,7 +38,6 @@ import { VendorsService } from './vendors.service';
 @Controller('vendors')
 export class VendorsController {
   constructor(private readonly vendorService: VendorsService) { }
-
 
   @Post('')
   registerVendor(@Body() dto: VendorRegisterDto) {
