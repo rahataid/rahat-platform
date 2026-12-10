@@ -353,16 +353,15 @@ export class WalletService implements OnModuleInit {
         code: 'BENEFICIARY_NOT_FOUND',
       });
     }
-
-    const normalizedChain = chain ? (chain.toUpperCase() as ChainType) : undefined;
-
     const walletAddressDetails = await this.prisma.walletAddress.findFirst({
       where: {
         entityId: result.beneficiary.uuid,
-        ...(normalizedChain && { chainType: normalizedChain }),
+        ...(chain && { chainType: { equals: chain, mode: 'insensitive' } }),
       },
       orderBy: { isPrimary: 'desc' },
     });
+
+    console.log(walletAddressDetails)
 
     return walletAddressDetails?.address;
   }
