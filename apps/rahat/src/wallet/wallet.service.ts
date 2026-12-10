@@ -332,7 +332,7 @@ export class WalletService implements OnModuleInit {
   ): Promise<WalletKeys | null> {
     this.logger.log(`Getting secret by phone: ${phoneNumber}`);
 
-    const walletAddress = await this.getWalletByPhone(phoneNumber);
+    const walletAddress = await this.getWalletByPhone(phoneNumber, chain);
     return this.getSecretByWallet(walletAddress, chain);
   }
 
@@ -360,8 +360,6 @@ export class WalletService implements OnModuleInit {
       },
       orderBy: { isPrimary: 'desc' },
     });
-
-    console.log(walletAddressDetails)
 
     return walletAddressDetails?.address;
   }
