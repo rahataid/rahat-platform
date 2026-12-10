@@ -354,12 +354,15 @@ export class WalletService implements OnModuleInit {
       });
     }
 
+    const normalizedChain = chain ? (chain.toUpperCase() as ChainType) : undefined;
+
     const walletAddressDetails = await this.prisma.walletAddress.findFirst({
       where: {
         entityId: result.beneficiary.uuid,
-        chainType: chain
-      }
-    })
+        ...(normalizedChain && { chainType: normalizedChain }),
+      },
+      orderBy: { isPrimary: 'desc' },
+    });
 
     return walletAddressDetails?.address;
   }
