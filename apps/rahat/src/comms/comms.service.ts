@@ -32,7 +32,7 @@ export class CommsService {
     this.client = getClient({
       baseURL: String(communicationValue['URL'] ?? ''),
     });
-    console.log(communicationValue['URL'], communicationValue['APP_ID']);
+    this.logger.log(communicationValue['URL'], communicationValue['APP_ID']);
     this.client.setAppId(this.appId);
     this.isReady = true;
   }
@@ -45,21 +45,26 @@ export class CommsService {
 
   async getClient(): Promise<CommsClient> {
     if (!this.isReady || !this.client) {
-      throw new ServiceUnavailableException('Communication service is not initialized yet. Seed settings and try again.');
+      throw new ServiceUnavailableException({
+        message: 'Communication service is not initialized yet. Seed settings and try again.',
+        code: 'COMMS_SERVICE_NOT_INITIALIZED',
+      });
     }
     return this.client;
   }
 
   private getAppId(): string {
     if (!this.isReady || !this.appId) {
-      throw new ServiceUnavailableException('Communication service is not initialized yet. Seed settings and try again.');
+      throw new ServiceUnavailableException({
+        message: 'Communication service is not initialized yet. Seed settings and try again.',
+        code: 'COMMS_SERVICE_NOT_INITIALIZED',
+      });
     }
     return this.appId;
   }
 
   async listTransports() {
     const client = await this.getClient();
-    console.log(client.transport);
     return client.transport.list();
   }
 

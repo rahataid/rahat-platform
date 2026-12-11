@@ -16,12 +16,16 @@ export class GrievanceService {
   ) { }
 
   async createGrievance(data: any, userId: number) {
-    return this.prisma.grievance.create({
-      data: {
-        ...data,
-        reporterUserId: userId
-      }
-    })
+    try {
+      return this.prisma.grievance.create({
+        data: {
+          ...data,
+          reporterUserId: userId
+        }
+      })
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   async findAll(query: ListGrievanceDTO) {

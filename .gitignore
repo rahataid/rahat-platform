@@ -70,6 +70,10 @@ temp
 # TypeChain files
 
 
+serviceAccountKey.json
+serviceAccount*.json
+*firebase-adminsdk*.json
+
 # Hardhat files
 /cache
 /libs/contracts/artifacts
@@ -91,4 +95,4 @@ ignition/deployments/chain-31337
 .data
 
 tools/deployment-scripts/deployments
-
+.omo

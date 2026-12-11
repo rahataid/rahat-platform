@@ -8,33 +8,46 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards
 } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
-import { ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   GetVendorOtp,
   VendorAddToProjectDto,
+  VendorPasswordRegisterDto,
   VendorRegisterDto,
   VendorUpdateDto,
-  VerifyVendorOtp,
+  VerifyVendorOtp
 } from '@rahataid/extensions';
-import { VendorJobs } from '@rahataid/sdk';
+import { ACTIONS, APP, SUBJECTS, VendorJobs } from '@rahataid/sdk';
+import { Request } from '@rumsan/sdk/types';
+
 import { RequestDetails } from '@rumsan/extensions/decorators';
+import { ChangePasswordDto, PasswordLoginDto } from '@rumsan/extensions/dtos';
+import { CheckAbilities, CurrentUserInterface, JwtGuard } from '@rumsan/user';
+import { CurrentUser } from '@rumsan/user/lib/auths/decorator/current-user.decorator';
 import { UUID } from 'crypto';
 import { Address } from 'viem';
-import { VendorsService } from './vendors.service';
+import { DbAbilitiesGuard } from '../decorators/db-abilities.guard';
 import { GetVendorsDTO } from './dto/get-vendors.dto';
+import { VendorsService } from './vendors.service';
+
 
 @ApiTags('Vendors')
 @Controller('vendors')
 export class VendorsController {
   constructor(private readonly vendorService: VendorsService) { }
 
+
   @Post('')
   registerVendor(@Body() dto: VendorRegisterDto) {
     return this.vendorService.registerVendor(dto);
   }
 
+  @ApiBearerAuth(APP.JWT_BEARER)
+  @UseGuards(JwtGuard, DbAbilitiesGuard)
+  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @Get('')
   listVendor(@Query() dto: GetVendorsDTO) {
     return this.vendorService.listVendor(dto);
@@ -45,11 +58,17 @@ export class VendorsController {
     return this.vendorService.listProjectVendor(dto);
   }
 
+  @ApiBearerAuth(APP.JWT_BEARER)
+  @UseGuards(JwtGuard, DbAbilitiesGuard)
+  @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @Get('/stats')
-  getVendorCount(@Query() dto) {
+  getVendorCount() {
     return this.vendorService.getVendorCount();
   }
 
+  // @ApiBearerAuth(APP.JWT_BEARER)
+  // @UseGuards(JwtGuard, DbAbilitiesGuard)
+  // @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.VENDOR_PLATFORM })
   @ApiParam({ name: 'id', required: true })
   @Get('/:id')
   getVendor(@Param('id') id: UUID | Address,
@@ -67,14 +86,18 @@ export class VendorsController {
     return this.vendorService.verifyOtp(dto, rdetails);
   }
 
+  @ApiBearerAuth(APP.JWT_BEARER)
+  // @UseGuards(JwtGuard, DbAbilitiesGuard)
+  // @CheckAbilities({ actions: ACTIONS.UPDATE, subject: SUBJECTS.VENDOR_PLATFORM })
   @ApiParam({ name: 'uuid', required: true })
   @Patch('/update/:uuid')
   updateVendor(@Param('uuid') uuid: UUID, @Body() dto: VendorUpdateDto) {
     return this.vendorService.updateVendor(dto, uuid);
   }
 
-  // @ApiBearerAuth(APP.JWT_BEARER)
-  // @UseGuards(JwtGuard, AbilitiesGuard)
+  @ApiBearerAuth(APP.JWT_BEARER)
+  @UseGuards(JwtGuard, DbAbilitiesGuard)
+  @CheckAbilities({ actions: ACTIONS.DELETE, subject: SUBJECTS.VENDOR_PLATFORM })
   @Patch('remove/:vendorId')
   @ApiParam({ name: 'vendorId', required: true })
   async removeVendor(
@@ -82,6 +105,20 @@ export class VendorsController {
     @Body('projectId') projectId?: UUID
   ) {
     return this.vendorService.removeVendor(vendorId, projectId);
+  }
+
+  @ApiBearerAuth(APP.JWT_BEARER)
+  @UseGuards(JwtGuard, DbAbilitiesGuard)
+  @CheckAbilities({ actions: ACTIONS.CREATE, subject: SUBJECTS.VENDOR })
+  @Post('/bulk-assign')
+  bulkAssign(
+    @Body() data: {
+      vendorIds: string[];
+      projectIds: string[];
+    }
+  ) {
+    console.log('bulkAssign called with data:', data); // Debugging log
+    return this.vendorService.bulkAssignToProject(data);
   }
 
   ///microservice
@@ -94,14 +131,43 @@ export class VendorsController {
   assignToProject(@Payload() dto: VendorAddToProjectDto) {
     return this.vendorService.assignToProject(dto);
   }
-
+  // @MessagePattern({ cmd: VendorJobs.BULK_ASSIGN_TO_PROJECTS })
+  // bulkAssignToProject(@Payload() dto: BulkVendorAssignToProjectDto) {
+  //   return this.vendorService.bulkAssignToProject(dto);
+  // }
   @MessagePattern({ cmd: VendorJobs.GET_VENDOR_STATS })
-  getVendorStats(@Payload() dto) {
+  getVendorStats(@Payload() dto: any) {
     return this.vendorService.getVendorClaimStats(dto);
   }
 
   @MessagePattern({ cmd: VendorJobs.GET_BY_UUID })
-  getVenderByUuid(@Payload() dto) {
+  getVenderByUuid(@Payload() dto: any) {
     return this.vendorService.getVendorByUuid(dto);
+  }
+
+  @Post('password-register')
+  passwordRegister(
+    @Body() dto: VendorPasswordRegisterDto,
+    @RequestDetails() rdetails: Request
+  ) {
+    return this.vendorService.registerVendorWithPassword(dto, rdetails);
+  }
+
+  @Post('password-login')
+  passwordLogin(
+    @Body() dto: PasswordLoginDto,
+    @RequestDetails() rdetails: Request
+  ) {
+    return this.vendorService.loginByPassword(dto, rdetails);
+  }
+
+  @ApiBearerAuth(APP.JWT_BEARER)
+  @UseGuards(JwtGuard)
+  @Post('password-change')
+  passwordChange(
+    @CurrentUser() user: CurrentUserInterface,
+    @Body() dto: ChangePasswordDto
+  ) {
+    return this.vendorService.changeVendorPassword(user, dto);
   }
 }
