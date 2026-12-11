@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ClientProxy } from '@nestjs/microservices';
 import { CreateUserDto, ListUserDto } from '@rumsan/extensions/dtos';
 import { PrismaService } from '@rumsan/prisma';
 import { UsersService as RSUserService } from '@rumsan/user';
+import { AUTH_SERVICE_CLIENT } from '@rumsan/user/ability/ms-rpc-auth';
 import { NotificationService } from '../notification/notification.service';
 import { WalletService } from '../wallet/wallet.service';
 
@@ -11,27 +13,21 @@ export class UsersService extends RSUserService {
   constructor(
     protected readonly prisma: PrismaService,
     protected readonly eventEmitter: EventEmitter2,
+    @Inject(AUTH_SERVICE_CLIENT) authClient: ClientProxy,
     protected readonly walletService: WalletService,
     protected readonly notificationService: NotificationService
   ) {
-    super(prisma, eventEmitter);
+    super(prisma, eventEmitter, authClient);
   }
 
   // TODO: Multi-chain support - Currently uses instance's configured chain
   // Future: Allow chain selection per user
   async create(userData: CreateUserDto) {
-    console.log('Creating a new user with a random wallet address');
 
     try {
       // Use wallet service's configured chain (single-chain per instance)
       // No need to specify chain - wallet service will use its detected chain type
       const randomWallet = await this.walletService.createWallet();
-
-      console.log('Random wallet created:', {
-        address: randomWallet.address,
-        blockchain: randomWallet.blockchain || 'detected',
-      });
-
       userData.wallet = randomWallet.address;
 
       const res = super.create(userData);
@@ -48,7 +44,6 @@ export class UsersService extends RSUserService {
   }
 
   async getWallets(dto: ListUserDto) {
-    console.log('Listing users');
     const userListData = await super.list(dto);
     const wallets = userListData.data.map((user) => {
       return {
@@ -71,4 +66,30 @@ export class UsersService extends RSUserService {
   //   }
   //   return 'unknown';
   // }
+  async getUserStats(_dto: ListUserDto) {
+
+    const genderCounts = await this.prisma.user.groupBy({
+      by: ['gender'],
+      where: { deletedAt: null },
+      _count: {
+        _all: true,
+      },
+
+    });
+    const countsByGender = {
+      MALE: 0,
+      FEMALE: 0,
+      OTHER: 0,
+      UNKNOWN: 0,
+    };
+    for (const group of genderCounts) {
+      countsByGender[group.gender] = group._count._all;
+    }
+
+    return {
+      totalCounts: Object.values(countsByGender).reduce((total, count) => total + count, 0),
+      genderStats: countsByGender,
+    };
+
+  }
 }
