@@ -150,11 +150,12 @@ export class VendorsService {
       this.eventEmitter.emit(ProjectEvents.VENDORS_CREATED, { wallet: vendor.wallet });
     }
 
+    //temp- off notification
     this.notificationService.createNotification({
       title: `Vendor Waiting for Approval`,
       description: `Vendor ${vendor.name} is waiting for admin approval`,
       group: 'Vendor Management',
-      notify: true,
+      notify: false,
     })
     return vendor;
   }
@@ -257,11 +258,13 @@ export class VendorsService {
       });
 
       // Send notification about new vendor
+      //temp-notification off for the vendor registration
       try {
         await this.notificationService.createNotification({
           title: 'New Vendor Registered',
           description: `Vendor ${dto.name} (${dto.username}) has been registered with password authentication.`,
           group: 'Vendor Management',
+          notify: false,
         });
       } catch (notificationError) {
         // Log but don't fail the request

@@ -31,6 +31,7 @@ export class NotificationService {
       });
 
       if (notification.notify) {
+        this.logger.log("Sending email notification")
         this.notifyUsers(notification);
       }
 
