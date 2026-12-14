@@ -151,12 +151,12 @@ export class VendorsService {
     }
 
     //temp- off notification
-    // this.notificationService.createNotification({
-    //   title: `Vendor Waiting for Approval`,
-    //   description: `Vendor ${vendor.name} is waiting for admin approval`,
-    //   group: 'Vendor Management',
-    //   notify: true,
-    // })
+    this.notificationService.createNotification({
+      title: `Vendor Waiting for Approval`,
+      description: `Vendor ${vendor.name} is waiting for admin approval`,
+      group: 'Vendor Management',
+      notify: false,
+    })
     return vendor;
   }
 
@@ -259,16 +259,17 @@ export class VendorsService {
 
       // Send notification about new vendor
       //temp-notification off for the vendor registration
-      // try {
-      //   await this.notificationService.createNotification({
-      //     title: 'New Vendor Registered',
-      //     description: `Vendor ${dto.name} (${dto.username}) has been registered with password authentication.`,
-      //     group: 'Vendor Management',
-      //   });
-      // } catch (notificationError) {
-      //   // Log but don't fail the request
-      //   this.logger.error('Failed to send notification:', notificationError);
-      // }
+      try {
+        await this.notificationService.createNotification({
+          title: 'New Vendor Registered',
+          description: `Vendor ${dto.name} (${dto.username}) has been registered with password authentication.`,
+          group: 'Vendor Management',
+          notify: false,
+        });
+      } catch (notificationError) {
+        // Log but don't fail the request
+        this.logger.error('Failed to send notification:', notificationError);
+      }
 
       // Create auth session and generate access token
       const authSession = await this.authService.createAuthSessionAndToken(
