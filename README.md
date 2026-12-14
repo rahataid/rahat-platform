@@ -43,7 +43,7 @@ Before you begin, ensure your system has the following dependencies installed:
 
 - Docker: Version 20.10.7 or higher
 - Node.js: Version 20.10.0 or higher
-- pnpm (Package Manager): Version 6.16.1 or higher
+- pnpm (Package Manager): Version 9.0.0 or higher
 
 #### Setup
 
@@ -110,3 +110,20 @@ Explore the functionalities provided by the Rahat Platform locally. If you encou
 The `prisma/` directory contains seed and utility scripts for populating initial settings, dev credentials, and dashboard data sources. Refer to the full reference guide for usage of each script:
 
 - [Prisma Seed Scripts](docs/prisma-seed-scripts.md)
+## Development Environment Validation
+
+Before starting local development, validate the required tools:
+
+```bash
+pnpm dev:check
+```
+
+The validator checks:
+
+- Node.js 20.10.0 or newer.
+- pnpm 9.0.0 or newer, aligned with the repository's pnpm lockfile v9.
+- Docker CLI availability.
+- Docker daemon availability and accessibility.
+
+The script exits with status `0` when all checks pass and status `1`
+when one or more requirements fail.
