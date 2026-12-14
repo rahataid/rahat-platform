@@ -150,12 +150,13 @@ export class VendorsService {
       this.eventEmitter.emit(ProjectEvents.VENDORS_CREATED, { wallet: vendor.wallet });
     }
 
-    this.notificationService.createNotification({
-      title: `Vendor Waiting for Approval`,
-      description: `Vendor ${vendor.name} is waiting for admin approval`,
-      group: 'Vendor Management',
-      notify: true,
-    })
+    //temp- off notification
+    // this.notificationService.createNotification({
+    //   title: `Vendor Waiting for Approval`,
+    //   description: `Vendor ${vendor.name} is waiting for admin approval`,
+    //   group: 'Vendor Management',
+    //   notify: true,
+    // })
     return vendor;
   }
 
@@ -257,16 +258,17 @@ export class VendorsService {
       });
 
       // Send notification about new vendor
-      try {
-        await this.notificationService.createNotification({
-          title: 'New Vendor Registered',
-          description: `Vendor ${dto.name} (${dto.username}) has been registered with password authentication.`,
-          group: 'Vendor Management',
-        });
-      } catch (notificationError) {
-        // Log but don't fail the request
-        this.logger.error('Failed to send notification:', notificationError);
-      }
+      //temp-notification off for the vendor registration
+      // try {
+      //   await this.notificationService.createNotification({
+      //     title: 'New Vendor Registered',
+      //     description: `Vendor ${dto.name} (${dto.username}) has been registered with password authentication.`,
+      //     group: 'Vendor Management',
+      //   });
+      // } catch (notificationError) {
+      //   // Log but don't fail the request
+      //   this.logger.error('Failed to send notification:', notificationError);
+      // }
 
       // Create auth session and generate access token
       const authSession = await this.authService.createAuthSessionAndToken(
