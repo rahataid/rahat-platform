@@ -56,7 +56,8 @@
     "test:e2e": "jest --config ./apps/beneficiary-e2e/jest.config.ts",
     "test": "jest",
     "bruno:test": "cd bruno && bru run --env local",
-    "bruno:coverage": "cd bruno && bru run --env local --output results.json"
+    "bruno:coverage": "cd bruno && bru run --env local --output results.json",
+    "dev:check": "bash ./tools/scripts/validate-env.sh"
   },
   "private": true,
   "dependencies": {
