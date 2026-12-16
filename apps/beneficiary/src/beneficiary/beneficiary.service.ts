@@ -743,7 +743,7 @@ export class BeneficiaryService {
     return data;
   }
 
-  async findBulkByWallet(walletAddresses: string[]) {
+  async findBulkByWallet(walletAddresses: string[], chainType?: string) {
     const entityDetails = await this.rsprisma.walletAddress.findMany({
       where: { address: { in: walletAddresses } },
       select: {
@@ -751,7 +751,7 @@ export class BeneficiaryService {
       },
     });
     const entityIds = entityDetails.map((entity) => entity.entityId);
-    const [beneficiaries, piiData] = await Promise.all([
+    const [beneficiaries, piiData, walletDetails] = await Promise.all([
       this.rsprisma.beneficiary.findMany({
         where: { uuid: { in: entityIds } },
         include: {
@@ -769,13 +769,17 @@ export class BeneficiaryService {
           },
         },
       }),
+      this.beneficiaryUtilsService.fetchBeneficiaryWalletDetails(entityIds, chainType),
     ]);
 
     const piiMap = new Map(piiData.map((pii) => [pii.beneficiaryId, pii]));
+    // walletMap: entityId -> address for the requested chainType (or all chains if none specified)
+    const walletMap = new Map(walletDetails.map((w) => [w.entityId, w.address]));
 
     return beneficiaries.map((beneficiary) => ({
       ...beneficiary,
       piiData: piiMap.get(beneficiary.id) || null,
+      walletAddress: walletMap.get(beneficiary.uuid) || null,
     }));
   }
 

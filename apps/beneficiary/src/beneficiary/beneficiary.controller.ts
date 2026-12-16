@@ -76,8 +76,8 @@ export class BeneficiaryController {
   }
 
   @MessagePattern({ cmd: BeneficiaryJobs.GET_BULK_BY_WALLET })
-  async getBulkBeneficiaryByWallet(wallet: string[]) {
-    return this.service.findBulkByWallet(wallet);
+  async getBulkBeneficiaryByWallet(payload: { walletAddresses: string[]; chainType?: string }) {
+    return this.service.findBulkByWallet(payload.walletAddresses, payload.chainType);
   }
 
   @MessagePattern({ cmd: BeneficiaryJobs.GET_BY_PHONE })
