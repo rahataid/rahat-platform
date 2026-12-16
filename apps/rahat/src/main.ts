@@ -18,6 +18,7 @@ import {
   ResponseTransformInterceptor,
 } from '@rahataid/extensions';
 import { APP } from '@rahataid/sdk';
+import { getTrustProxy } from '@rumsan/extensions/utilities';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app/app.module';
@@ -49,6 +50,7 @@ async function bootstrap() {
       password: configService.get('REDIS_PASSWORD'),
     },
   });
+  app.set('trust proxy', getTrustProxy());
 
   app.use(
     helmet({
