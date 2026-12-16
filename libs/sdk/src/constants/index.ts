@@ -328,6 +328,12 @@ export const MS_ACTIONS = {
       GET_REDEMPTION_REQUEST: 'aa.stellar.getRedemptionRequest',
       RAHAT_FAUCET: 'aa.stellar.rahatFaucet',
     },
+    APPROVALS: {
+      LIST: 'aa.approvals.list',
+      GET: 'aa.approvals.get',
+      APPROVE: 'aa.approvals.approve',
+      REJECT: 'aa.approvals.reject',
+    },
     PAYOUT: {
       ASSIGN_TOKEN: 'aa.payout.assignToken',
       CREATE: 'aa.payout.create',

@@ -14,6 +14,11 @@ export class AbilityController {
         return this.abilityService.checkAbility(payload);
     }
 
+    @MessagePattern({ cmd: SharedAuthJobs.GET_USER_ROLES })
+    getUserRoles(@Payload() payload: { userId: number; projectId?: string }) {
+        return this.abilityService.getUserRoles(payload.userId, payload.projectId);
+    }
+
     @EventPattern(EVENTS.INVALIDATE_ABILITY_CACHE)
     invalidateCache(@Payload() payload: { userId: number; xrefId?: string }) {
         return this.abilityService.invalidateCache(
