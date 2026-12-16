@@ -5,6 +5,7 @@ import { PrismaService } from '@rumsan/prisma';
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './ability.constants';
 import { CheckAbilityDTO } from './dto/checkAbility.dto';
+import { GetUserRulesDTO } from './dto/getUserRules.dto';
 
 type AppAbility = MongoAbility<[string, string]>;
 
@@ -35,6 +36,24 @@ export class AbilityService {
         }
 
         return { allowed: true };
+    }
+
+    /**
+     * Returns the user's ability rules (same cached rules checkAbility uses), so
+     * a client can build its own CASL ability. A user with no roles gets [].
+     */
+    async getUserRules(
+        dto: GetUserRulesDTO
+    ): Promise<{ rules: RawRuleOf<AppAbility>[] }> {
+        const { userId, projectId } = dto;
+        try {
+            const rules = await this.getUserPermissions(userId, projectId);
+            return { rules };
+        } catch (error) {
+            // getUserPermissions throws 403 when the user has no roles
+            if (error instanceof RpcException) return { rules: [] };
+            throw error;
+        }
     }
 
     async invalidateCache(userId: number, xrefId?: string): Promise<void> {

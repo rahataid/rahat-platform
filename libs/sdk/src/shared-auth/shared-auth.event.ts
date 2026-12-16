@@ -1,5 +1,7 @@
 export const JOBS = {
     CHECK_ABILITY: 'auth.check_ability',
+    // Returns the user's raw ability rules (global, or global + project)
+    GET_USER_RULES: 'auth.get_user_rules',
 };
 
 export const EVENTS = {

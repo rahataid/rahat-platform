@@ -1,10 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ClientProxy } from '@nestjs/microservices';
+import { MS_TIMEOUT, SharedAuthJobs } from '@rahataid/sdk';
 import { CreateUserDto, ListUserDto } from '@rumsan/extensions/dtos';
 import { PrismaService } from '@rumsan/prisma';
 import { UsersService as RSUserService } from '@rumsan/user';
 import { AUTH_SERVICE_CLIENT } from '@rumsan/user/ability/ms-rpc-auth';
+import { firstValueFrom, timeout } from 'rxjs';
 import { NotificationService } from '../notification/notification.service';
 import { WalletService } from '../wallet/wallet.service';
 
@@ -13,11 +15,24 @@ export class UsersService extends RSUserService {
   constructor(
     protected readonly prisma: PrismaService,
     protected readonly eventEmitter: EventEmitter2,
-    @Inject(AUTH_SERVICE_CLIENT) authClient: ClientProxy,
+    // The parent keeps its own copy private, so keep one here too
+    @Inject(AUTH_SERVICE_CLIENT) private readonly sharedAuthClient: ClientProxy,
     protected readonly walletService: WalletService,
     protected readonly notificationService: NotificationService
   ) {
-    super(prisma, eventEmitter, authClient);
+    super(prisma, eventEmitter, sharedAuthClient);
+  }
+
+  /**
+   * The current user's ability rules from shared-auth: global roles only, or
+   * global + that project's roles when projectId is given.
+   */
+  async getMyAbilities(userId: number, projectId?: string) {
+    return firstValueFrom(
+      this.sharedAuthClient
+        .send({ cmd: SharedAuthJobs.GET_USER_RULES }, { userId, projectId })
+        .pipe(timeout(MS_TIMEOUT))
+    );
   }
 
   // TODO: Multi-chain support - Currently uses instance's configured chain

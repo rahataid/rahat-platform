@@ -4,6 +4,7 @@ import { SharedAuthJobs } from '@rahataid/sdk';
 import { EVENTS } from '@rahataid/sdk/shared-auth/shared-auth.event';
 import { AbilityService } from './ability.service';
 import { CheckAbilityDTO } from './dto/checkAbility.dto';
+import { GetUserRulesDTO } from './dto/getUserRules.dto';
 
 @Controller()
 export class AbilityController {
@@ -12,6 +13,11 @@ export class AbilityController {
     @MessagePattern({ cmd: SharedAuthJobs.CHECK_ABILITY })
     checkAbility(@Payload() payload: CheckAbilityDTO) {
         return this.abilityService.checkAbility(payload);
+    }
+
+    @MessagePattern({ cmd: SharedAuthJobs.GET_USER_RULES })
+    getUserRules(@Payload() payload: GetUserRulesDTO) {
+        return this.abilityService.getUserRules(payload);
     }
 
     @EventPattern(EVENTS.INVALIDATE_ABILITY_CACHE)
