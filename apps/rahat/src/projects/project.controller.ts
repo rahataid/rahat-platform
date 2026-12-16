@@ -1,3 +1,4 @@
+//rahat-platform/apps/rahat/src/projects/project.controller.ts
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 import {
@@ -18,7 +19,7 @@ import {
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   CreateProjectDto,
   ListProjectBeneficiaryDto,
@@ -48,6 +49,7 @@ import { UUID } from 'crypto';
 import { Request } from 'express';
 import { throwError } from 'rxjs';
 import { catchError, timeout } from 'rxjs/operators';
+import { SeedSettingsDto } from '../app/dto/seed-settings.dto';
 import { ClosedProjectGuard } from '../decorators';
 import { DocParser } from '../utils/doc-parser';
 import { ProjectService } from './project.service';
@@ -81,17 +83,21 @@ export class ProjectController {
   @UseGuards(HybridJwtGuard, AbilitiesGuard)
   @CheckAbilities({ actions: ACTIONS.READ, subject: SUBJECTS.PUBLIC })
   @Post('actions')
-  msActions(
+  async msActions(
     @Body() data: ProjectCommunicationDto,
     @Req() request: Request
   ) {
-    const response = this.projectService.handleMsActions({
-      ...data,
-      user: request.user,
-    });
-    return response;
+    try {
+      const response = this.projectService.handleMsActions({
+        ...data,
+        user: request.user,
+      });
+      return response;
+    } catch (err: any) {
+      console.error('[msActions] THREW before handleMsActions:', err?.message, err?.stack); // ADD
+      throw err;
+    }
   }
-
   /*
   this endpoint  is used to upload file and parsed the file and send it to  project microservice
   */
@@ -106,7 +112,10 @@ export class ProjectController {
     const payload = req.body['payload']
 
     if (!action || !projectId) {
-      throw new BadRequestException('Missing action or project id');
+      throw new BadRequestException({
+        message: 'Missing action or project id',
+        code: 'MISSING_ACTION_OR_PROJECT_ID',
+      });
     }
     const docType: Enums.UploadFileType =
       req.body['doctype']?.toUpperCase() || Enums.UploadFileType.EXCEL;
@@ -121,7 +130,7 @@ export class ProjectController {
           ...rawData,
         }
       } : rawData,
-      user: null,
+      user: (req as any)?.user,
       trigger: null,
     });
     return response
@@ -266,5 +275,12 @@ export class ProjectController {
   @ApiParam({ name: 'uuid', required: true })
   koboImportSimulate(@Param('uuid') uuid: UUID, @Body() dto: TestKoboImportDto) {
     return this.projectService.importTestBeneficiary(uuid, dto);
+  }
+
+  @Post('/:uuid/setup-aa')
+  @ApiParam({ name: 'uuid', required: true })
+  @ApiBody({ type: SeedSettingsDto })
+  setupAAProject(@Param('uuid') uuid: UUID, @Body() dto: SeedSettingsDto) {
+    return this.projectService.setupAAProject(uuid, dto)
   }
 }
