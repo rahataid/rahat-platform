@@ -1,0 +1,36 @@
+meta {
+  name: list-audit-logs-include-reads
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{url}}/audit-logs?page=1&perPage=50&includeReads=true
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  perPage: 50
+  includeReads: true
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test('returns entries including reads', () => {
+    expect(res.getBody().data).to.be.an('array');
+  });
+}
+
+docs {
+  Everything, including successful READ entries (GETs and read-type project actions such as getPayoutLogs).
+}
