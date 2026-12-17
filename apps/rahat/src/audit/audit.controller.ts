@@ -12,12 +12,13 @@ import { ListAuditLogsDto } from './dto/list-audit-logs.dto';
 @Controller('audit-logs')
 @ApiTags('Audit Logs')
 @ApiBearerAuth(APP.JWT_BEARER)
+// DbAbilitiesGuard reads @CheckAbilities from the handler only, so it must sit on each route.
 @UseGuards(JwtGuard, DbAbilitiesGuard)
-@CheckAbilities({ actions: ACTIONS.READ, subject: ABILITY_SUBJECTS.AUDIT_LOG })
 export class AuditController {
   constructor(private readonly auditService: AuditService) { }
 
   @Get()
+  @CheckAbilities({ actions: ACTIONS.READ, subject: ABILITY_SUBJECTS.AUDIT_LOG })
   @ApiOperation({
     summary: 'Search the audit trail',
     description:
@@ -28,6 +29,7 @@ export class AuditController {
   }
 
   @Get(':uuid')
+  @CheckAbilities({ actions: ACTIONS.READ, subject: ABILITY_SUBJECTS.AUDIT_LOG })
   @ApiOperation({ summary: 'One audit entry, including the masked request body' })
   @ApiParam({ name: 'uuid', required: true })
   findOne(@Param('uuid', new ParseUUIDPipe()) uuid: string) {
