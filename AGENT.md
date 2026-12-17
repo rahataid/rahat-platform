@@ -45,6 +45,7 @@ libs/
 | Folder | Purpose |
 |---|---|
 | `app/` | root module, `auth-client.module.ts` (global `AUTH_SERVICE_CLIENT` → shared-auth), app-level jobs/constants |
+| `audit/` | audit trail of every HTTP call (interceptor + exception filter → Bull `RAHAT.AUDIT` → `tbl_audit_logs`), action catalog that makes project actions readable, `GET /audit-logs` — see [audit-log.md](./docs/agent/audit-log.md) |
 | `beneficiary/` | core-side beneficiary records (note: AA keeps its own beneficiary data and prefers reading its own DB over calling this — don't assume AA always round-trips here for beneficiary reads) |
 | `comms/` | outbound comms coordination |
 | `configs/` | config services (e.g. `cors.config.ts`) |
@@ -93,6 +94,7 @@ Mirror what's already here — see [coding-patterns.md](./docs/agent/coding-patt
 |---|---|
 | [coding-patterns.md](./docs/agent/coding-patterns.md) | Architecture intent + canonical examples |
 | [action-dispatch.md](./docs/agent/action-dispatch.md) | How core dispatches to project microservices — with a confirmed real gap worked through |
+| [audit-log.md](./docs/agent/audit-log.md) | Audit trail: what is recorded, the action catalog (labelling project actions), masking, config, read API |
 
 ## Keeping docs in sync
 

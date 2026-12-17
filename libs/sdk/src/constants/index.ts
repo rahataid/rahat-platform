@@ -21,6 +21,7 @@ export const BQUEUE = {
   META_TXN: 'RAHAT.META_TXN',
   RAHAT_IMPORT: 'RAHAT.IMPORT',
   FUND_VENDOR_WALLET: 'RAHAT.FUND_VENDOR_WALLET',
+  AUDIT: 'RAHAT.AUDIT',
 };
 
 export const UserRoles = {
