@@ -90,8 +90,8 @@ importers:
         specifier: 0.0.47-rc.5
         version: 0.0.47-rc.5
       '@rumsan/user':
-        specifier: 3.0.170-rc.17
-        version: 3.0.170-rc.17(@grpc/grpc-js@1.14.7)(@nestjs/platform-express@10.4.22)(amqplib@0.10.9)(encoding@0.1.14)(ioredis@5.11.1)(passport@0.7.0)(prisma@5.20.0)(reflect-metadata@0.1.14)(typescript@5.3.3)
+        specifier: 3.0.170-rc.18
+        version: 3.0.170-rc.18(@grpc/grpc-js@1.14.7)(@nestjs/platform-express@10.4.22)(amqplib@0.10.9)(encoding@0.1.14)(ioredis@5.11.1)(passport@0.7.0)(prisma@5.20.0)(reflect-metadata@0.1.14)(typescript@5.3.3)
       '@stellar/stellar-sdk':
         specifier: 15.1.0
         version: 15.1.0
@@ -2710,8 +2710,8 @@ packages:
   '@rumsan/sdk@0.0.47-rc.5':
     resolution: {integrity: sha512-pWSB0WV+/zCKWw07HwQGQpm73kDukgVsRBalN79ejY6cJ69Lz342jZAeYREElyTN4Pg4dtAguYhJLlDavbA7sg==}
 
-  '@rumsan/user@3.0.170-rc.17':
-    resolution: {integrity: sha512-YV4Oc3KZns347YcAt+aHj1sO4NKVueQZ3k+bKVGp9CKfh9kObTJkH3kaDQYoXJ4aqxrFREaYqQc1FMsxpU3qaw==}
+  '@rumsan/user@3.0.170-rc.18':
+    resolution: {integrity: sha512-e8amwvjtLEI0fWHkq8HfCci0KCah8SVNv3KZ2DkRw6xRG5IBq2tTCj5ED0EnlsP5ARWupWbI2I46Wix+oye/wA==}
 
   '@scure/base@1.1.9':
     resolution: {integrity: sha512-8YKhl8GHiNI/pU2VMaofa2Tor7PJRAjwQLBBuilkJ9L5+13yVbC7JO/wS7piioAvPSwR3JKM1IJ/u4xQzbcXKg==}
@@ -15249,7 +15249,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@rumsan/user@3.0.170-rc.17(@grpc/grpc-js@1.14.7)(@nestjs/platform-express@10.4.22)(amqplib@0.10.9)(encoding@0.1.14)(ioredis@5.11.1)(passport@0.7.0)(prisma@5.20.0)(reflect-metadata@0.1.14)(typescript@5.3.3)':
+  '@rumsan/user@3.0.170-rc.18(@grpc/grpc-js@1.14.7)(@nestjs/platform-express@10.4.22)(amqplib@0.10.9)(encoding@0.1.14)(ioredis@5.11.1)(passport@0.7.0)(prisma@5.20.0)(reflect-metadata@0.1.14)(typescript@5.3.3)':
     dependencies:
       '@casl/ability': 6.8.4
       '@nestjs/common': 10.4.22(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.1.14)(rxjs@7.8.2)

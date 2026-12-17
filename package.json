@@ -99,7 +99,7 @@
     "@rumsan/prisma": "1.0.133",
     "@rumsan/rabbitmq": "^0.0.1",
     "@rumsan/sdk": "0.0.47-rc.5",
-    "@rumsan/user": "3.0.170-rc.17",
+    "@rumsan/user": "3.0.170-rc.18",
     "@stellar/stellar-sdk": "15.1.0",
     "@types/amqplib": "^0.10.6",
     "@urql/core": "^5.0.4",

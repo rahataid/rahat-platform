@@ -25,6 +25,7 @@ export const ABILITY_ACTIONS = {
   REVERT: 'revert',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  VIEW: 'view',
 };
 
 export const SITE_INFO = {
