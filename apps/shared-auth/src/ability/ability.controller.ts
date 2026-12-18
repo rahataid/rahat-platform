@@ -16,6 +16,7 @@ export class AbilityController {
 
     @MessagePattern({ cmd: SharedAuthJobs.GET_USER_ROLES })
     getUserRoles(@Payload() payload: { userId: number; projectId?: string }) {
+        console.log({ payload })
         return this.abilityService.getUserRoles(payload.userId, payload.projectId);
     }
 
