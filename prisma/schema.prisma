@@ -942,3 +942,79 @@ model WebPushSubscription {
 }
 
 // ++++++++++++++++++ END: Notification ++++++++++++++++++++
+
+// ++++++++++++++++++ START: Audit Log ++++++++++++++++++++
+// Append-only trail of every HTTP call to the rahat gateway.
+// See docs/agent/audit-log.md. UPDATE is blocked by a DB trigger, and
+// DELETE is allowed only for READ rows (retention cron).
+
+enum AuditActorType {
+  USER
+  SERVICE
+  APP
+  ANONYMOUS
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILED
+  DENIED
+}
+
+enum AuditKind {
+  READ
+  WRITE
+}
+
+model AuditLog {
+  id             Int            @id @default(autoincrement())
+  uuid           String         @unique @default(uuid()) @db.Uuid()
+  requestId      String
+  actorType      AuditActorType
+  actorId        String?
+  actorName      String?
+  actorRoles     String[]
+  sessionId      String?
+  impersonatedBy String?
+  method         String
+  path           String
+  url            String
+  kind           AuditKind
+  action         String
+  actionKey      String?
+  actionLabel    String
+  module         String?
+  summary        String?
+  entityType     String?
+  entityId       String?
+  resultRef      String?
+  projectId      String?
+  projectName    String?
+  projectType    String?
+  params         Json?          @db.JsonB()
+  query          Json?          @db.JsonB()
+  body           Json?          @db.JsonB()
+  bodyTruncated  Boolean        @default(false)
+  file           Json?          @db.JsonB()
+  outcome        AuditOutcome
+  statusCode     Int
+  errorCode      String?
+  errorMessage   String?
+  ip             String?
+  userAgent      String?
+  durationMs     Int
+  occurredAt     DateTime
+  createdAt      DateTime       @default(now())
+
+  @@index([occurredAt])
+  @@index([kind, occurredAt])
+  @@index([actorId, occurredAt])
+  @@index([entityType, entityId, occurredAt])
+  @@index([projectId, kind, occurredAt])
+  @@index([action, occurredAt])
+  @@index([outcome, occurredAt])
+  @@index([requestId])
+  @@map("tbl_audit_logs")
+}
+
+// ++++++++++++++++++ END: Audit Log ++++++++++++++++++++
