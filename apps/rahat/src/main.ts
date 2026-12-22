@@ -15,6 +15,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ResponseTransformInterceptor } from '@rahataid/extensions';
 import { APP } from '@rahataid/sdk';
+import { getTrustProxy } from '@rumsan/extensions/utilities';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app/app.module';
@@ -22,7 +23,6 @@ import { AuditExceptionFilter } from './audit/audit.exception-filter';
 import { AuditInterceptor } from './audit/audit.interceptor';
 import { CorsConfigService } from './configs/cors.config';
 import { loggerInstance } from './logger/winston.logger';
-
 // import { GlobalExceptionFilter } from './utils/exceptions/rpcException.filter';
 
 async function bootstrap() {
@@ -34,6 +34,7 @@ async function bootstrap() {
       instance: loggerInstance,
     }),
   });
+
   const globalPrefix = 'v1';
 
   // Configure CORS using dedicated service
@@ -48,6 +49,8 @@ async function bootstrap() {
       password: configService.get('REDIS_PASSWORD'),
     },
   });
+  app.set('trust proxy', getTrustProxy());
+
 
   app.use(
     helmet({
