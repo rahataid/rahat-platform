@@ -49,6 +49,7 @@ export interface AuditRecord extends AuditActor {
   actionLabel: string;
   module: string | null;
   summaryTemplate: string | null;
+  attemptTemplate: string | null;
   entityType: string | null;
   entityId: string | null;
   resultRef: string | null;

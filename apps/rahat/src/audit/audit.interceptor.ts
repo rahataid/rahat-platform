@@ -4,7 +4,7 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Reflector } from '@nestjs/core';
 import { Observable, tap } from 'rxjs';
 import { AUDIT_ACTION_KEY, AuditActionMeta, SKIP_AUDIT_KEY } from './audit.decorators';
-import { pickResultRef } from './audit.context';
+import { actorFromLogin, pickResultRef } from './audit.context';
 import { AUDIT_DRAFT, AUDIT_SKIP, AuditRecorder } from './audit.recorder';
 
 /**
@@ -42,6 +42,7 @@ export class AuditInterceptor implements NestInterceptor {
       tap({
         next: (value) => {
           const draft = req[AUDIT_DRAFT];
+          if (draft) draft.actor = actorFromLogin(req.method, req.route?.path, value);
           if (draft && draft.resultRef === null) {
             try {
               draft.resultRef = pickResultRef(value);

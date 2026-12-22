@@ -89,6 +89,22 @@ class FakeBeneficiaryController {
   }
 }
 
+@Controller('auth')
+class FakeAuthsController {
+  @Post('login')
+  @HttpCode(200)
+  loginOtp(@Body() _b: any) {
+    const payload = Buffer.from(JSON.stringify({ uuid: 'u1', name: 'Sita' })).toString('base64url');
+    return { accessToken: `h.${payload}.s` };
+  }
+
+  @UseGuards(FakeAuthGuard)
+  @Post('login/password')
+  loginPassword(@Body() _b: any) {
+    return {};
+  }
+}
+
 describe('audit capture over HTTP', () => {
   let app: INestApplication;
   const queue = { add: jest.fn() };
@@ -98,7 +114,7 @@ describe('audit capture over HTTP', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      controllers: [FakeProjectController, FakeBeneficiaryController],
+      controllers: [FakeProjectController, FakeBeneficiaryController, FakeAuthsController],
       providers: [
         AuditRecorder,
         AuditInterceptor,
@@ -251,6 +267,26 @@ describe('audit capture over HTTP', () => {
     await settle();
     expect(added()).toHaveLength(1);
     expect(added()[0]).toMatchObject({ kind: 'READ', path: '/v1/beneficiaries' });
+  });
+
+  it('records who logged in, without storing the token', async () => {
+    const res = await request(app.getHttpServer()).post('/v1/auth/login').send({ challenge: 'c', otp: '1' }).expect(200);
+    await settle();
+    expect(added()[0]).toMatchObject({
+      actorType: 'USER',
+      actorId: 'u1',
+      actorName: 'Sita',
+      summaryTemplate: '{user_name} logged in using OTP',
+      outcome: 'SUCCESS',
+    });
+    expect(res.body.data.accessToken).toBeTruthy();
+    expect(JSON.stringify(added()[0])).not.toContain(res.body.data.accessToken);
+  });
+
+  it('keeps the attempt wording when a guard rejects a password login', async () => {
+    await request(app.getHttpServer()).post('/v1/auth/login/password').send({}).expect(401);
+    await settle();
+    expect(added()[0]).toMatchObject({ outcome: 'DENIED', attemptTemplate: 'log in using a password' });
   });
 
   it('keeps an incoming X-Request-Id', async () => {
