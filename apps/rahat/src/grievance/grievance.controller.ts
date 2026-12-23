@@ -1,6 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Request } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Request } from "@nestjs/common";
 import { MessagePattern } from "@nestjs/microservices";
 import { ApiTags } from "@nestjs/swagger";
 import { ChangeGrievanceStatusDTO, CreateGrievanceDTO, ListGrievanceDTO } from "@rahataid/extensions";
@@ -31,11 +31,13 @@ export class GrievanceController {
     @Body() createGrievanceDto: CreateGrievanceDTO,
     @Request() req: { user: { id: number } }
   ) {
-    console.log('createGrievanceDtoxxxxxx', createGrievanceDto);
     const userId = req?.user?.id;
 
     if (!userId) {
-      throw new Error('User ID is required');
+      throw new BadRequestException({
+        message: 'User ID is required',
+        code: 'USER_ID_REQUIRED',
+      });
     }
 
     return this.grievanceService.createGrievance(createGrievanceDto, userId);
@@ -75,7 +77,6 @@ export class GrievanceController {
     cmd: 'rahat.jobs.grievance.created',
   })
   async createProjectGrievance(payload: CreateGrievanceMessageDTO) {
-    console.log('createGrievanceDtoxxxxxx', payload);
     const { userId, ...rest } = payload;
 
     return this.grievanceService.createGrievance(
@@ -89,7 +90,6 @@ export class GrievanceController {
     cmd: 'rahat.jobs.grievance.updated',
   })
   updateProjectGrievance(payload: any) {
-    console.log('updatedGrievanceDtoxxxxxx', payload);
     return this.grievanceService.updateProjectGrievance(payload.uuid, payload);
   }
 
@@ -97,7 +97,6 @@ export class GrievanceController {
     cmd: 'rahat.jobs.grievance.removed',
   })
   deleteProjectGrievance(payload: DeleteGrievanceMessageDTO) {
-    console.log('deleteGrievanceDtoxxxxxx', payload);
     return this.grievanceService.softDelete(payload.uuid);
   }
 
