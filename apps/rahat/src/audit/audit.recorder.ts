@@ -20,7 +20,7 @@ import {
   routeActionInfo,
 } from './audit.context';
 import { AuditActionMeta } from './audit.decorators';
-import { AuditRecord } from './audit.types';
+import { AuditActor, AuditRecord } from './audit.types';
 
 /** Per-request state, attached to the request as `req.__audit`. */
 export interface AuditDraft {
@@ -29,6 +29,8 @@ export interface AuditDraft {
   handler: { controller?: string; handler?: string; meta?: AuditActionMeta } | null;
   body: { body: any; truncated: boolean } | null;
   resultRef: string | null;
+  /** Set on login routes, where `req.user` is empty. */
+  actor: AuditActor | null;
   error: { errorCode: string | null; errorMessage: string | null } | null;
 }
 
@@ -72,6 +74,7 @@ export class AuditRecorder {
       handler,
       body: null,
       resultRef: null,
+      actor: null,
       error: null,
     };
     req[AUDIT_DRAFT] = draft;
@@ -134,6 +137,7 @@ export class AuditRecorder {
         handler: draft.handler?.handler,
         routePath: path,
         params: req.params,
+        body: req.body,
         meta: draft.handler?.meta,
       });
 
@@ -158,7 +162,7 @@ export class AuditRecorder {
 
     return {
       requestId: draft.requestId,
-      ...resolveActor(req.user, req.headers),
+      ...(draft.actor ?? resolveActor(req.user, req.headers)),
       method: req.method,
       path,
       url: String(req.originalUrl ?? req.url ?? '').slice(0, 2048),
@@ -168,6 +172,7 @@ export class AuditRecorder {
       actionLabel: info.actionLabel,
       module: info.module,
       summaryTemplate: info.summaryTemplate,
+      attemptTemplate: info.attemptTemplate,
       entityType: info.entityType,
       entityId,
       resultRef,

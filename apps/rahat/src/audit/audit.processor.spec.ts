@@ -19,6 +19,7 @@ const record = (over: Partial<AuditRecord> = {}): AuditRecord => ({
   actionLabel: 'Trigger payout',
   module: 'AA · Payout',
   summaryTemplate: 'Triggered payout {payload.uuid}',
+  attemptTemplate: null,
   entityType: 'payout',
   entityId: 'p1',
   resultRef: null,
@@ -83,6 +84,45 @@ describe('AuditProcessor', () => {
       data: record({ body: { _truncated: true, originalBytes: 1e6, outline: { payload: { uuid: 'p7' } } } }),
     } as any);
     expect(prisma.auditLog.create.mock.calls[0][0].data.summary).toBe('Triggered payout p7');
+  });
+
+  const summaryOf = async (over: Partial<AuditRecord>) => {
+    prisma.auditLog.create.mockClear();
+    await processor.write({ data: record(over) } as any);
+    return prisma.auditLog.create.mock.calls[0][0].data;
+  };
+  const route = {
+    path: '/v1/auth/login',
+    projectId: null,
+    summaryTemplate: '{user_name} logged in using OTP',
+    attemptTemplate: 'log in using OTP',
+  };
+
+  it('words failed and refused route calls as attempts', async () => {
+    expect((await summaryOf(route)).summary).toBe('Ram logged in using OTP');
+    expect((await summaryOf({ ...route, outcome: 'FAILED' })).summary).toBe('Ram could not log in using OTP');
+    expect(
+      (await summaryOf({ ...route, outcome: 'DENIED', actorName: null, actorType: 'ANONYMOUS' })).summary
+    ).toBe('A user was not allowed to log in using OTP');
+    expect(await summaryOf(route)).not.toHaveProperty('attemptTemplate');
+  });
+
+  it('prefixes the default sentence of a failed route without wording', async () => {
+    const over = { path: '/v1/x', projectId: null, summaryTemplate: null, actionLabel: 'Sync', entityType: null, entityId: null };
+    expect((await summaryOf({ ...over, outcome: 'FAILED' })).summary).toBe('Failed: Sync');
+    expect((await summaryOf({ ...over, outcome: 'DENIED' })).summary).toBe('Denied: Sync');
+  });
+
+  it('claims neither success nor failure when no result was received', async () => {
+    const lost = 'Ram tried to log in using OTP, but no result was received';
+    expect((await summaryOf({ ...route, outcome: 'FAILED', statusCode: 499 })).summary).toBe(lost);
+    expect((await summaryOf({ ...route, outcome: 'FAILED', statusCode: 500, errorCode: 'TimeoutError' })).summary).toBe(lost);
+    const unworded = { path: '/v1/x', projectId: null, summaryTemplate: null, actionLabel: 'Sync', entityType: null, entityId: null };
+    expect((await summaryOf({ ...unworded, outcome: 'FAILED', statusCode: 499 })).summary).toBe('No result received: Sync');
+  });
+
+  it('leaves failed project actions as they were', async () => {
+    expect((await summaryOf({ outcome: 'FAILED' })).summary).toBe('Triggered payout p1');
   });
 
   it('skips the project lookup for ids that are not uuids', async () => {

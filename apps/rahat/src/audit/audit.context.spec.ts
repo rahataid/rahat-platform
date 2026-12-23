@@ -17,6 +17,7 @@ import {
   resolveActor,
   resolveIp,
   routeActionInfo,
+  actorDisplayName, actorFromLogin,
 } from './audit.context';
 
 describe('resolveActor', () => {
@@ -150,7 +151,7 @@ describe('routeActionInfo', () => {
       routePath: '/v1/beneficiaries/:uuid', params: { uuid: 'b1' },
     });
     expect(info).toMatchObject({
-      kind: 'WRITE', action: 'BeneficiaryController.updateBeneficiary', actionLabel: 'Update beneficiary',
+      kind: 'WRITE', action: 'BeneficiaryController.updateBeneficiary', actionLabel: 'Updated beneficiary',
       module: 'Beneficiary', entityType: 'beneficiaries',
     });
     expect(pickEntityId(info.entityIdFrom, { params: { uuid: 'b1' } })).toBe('b1');
@@ -205,5 +206,39 @@ describe('results, outcome, errors and summary', () => {
       .toBe('Triggered payout p1 (—)');
     expect(defaultSummary({ actionLabel: 'Update beneficiary', entityType: 'beneficiaries', entityId: 'b1', projectName: 'Flood 2026' }))
       .toBe('Update beneficiary · beneficiaries b1 · in Flood 2026');
+  });
+});
+
+describe('friendly summary features', () => {
+  it('takes the first value present in {a|b}', () => {
+    expect(renderSummary('x {body.name|params.uuid}', { body: {}, params: { uuid: 'u1' } })).toBe('x u1');
+    expect(renderSummary('x {body.name|params.uuid}', { body: { name: 'Sita' }, params: { uuid: 'u1' } })).toBe('x Sita');
+    expect(renderSummary('x {a|b}', {})).toBe('x —');
+  });
+
+  it('names the actor, with a fallback by type', () => {
+    expect(actorDisplayName({ actorName: 'Ram', actorType: 'USER' })).toBe('Ram');
+    expect(actorDisplayName({ actorName: null, actorType: 'ANONYMOUS' })).toBe('A user');
+    expect(actorDisplayName({ actorName: null, actorType: 'SERVICE' })).toBe('A service');
+    expect(actorDisplayName({ actorName: null, actorType: 'APP' })).toBe('An external app');
+  });
+});
+
+const token = (p: object) => `h.${Buffer.from(JSON.stringify(p)).toString('base64url')}.s`;
+
+describe('actorFromLogin', () => {
+  const result = { accessToken: token({ uuid: 'u1', name: 'Sita', roles: ['Admin'], sessionId: 's1' }) };
+
+  it('reads the actor from a login result only', () => {
+    expect(actorFromLogin('POST', '/v1/auth/login', result)).toMatchObject({
+      actorType: 'USER', actorId: 'u1', actorName: 'Sita', actorRoles: ['Admin'], sessionId: 's1',
+    });
+    expect(actorFromLogin('POST', '/v1/users', result)).toBeNull();
+  });
+
+  it('returns null for anything unreadable', () => {
+    for (const bad of [undefined, {}, { accessToken: 'junk' }, { accessToken: 'a.b.c' }, { accessToken: token({}) }]) {
+      expect(actorFromLogin('POST', '/v1/auth/login', bad)).toBeNull();
+    }
   });
 });

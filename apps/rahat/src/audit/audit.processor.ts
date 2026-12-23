@@ -5,7 +5,13 @@ import { Logger } from '@nestjs/common';
 import { BQUEUE } from '@rahataid/sdk';
 import { PrismaService } from '@rumsan/prisma';
 import { Job } from 'bull';
-import { defaultSummary, parsePayload, renderSummary } from './audit.context';
+import {
+  actorDisplayName,
+  defaultSummary,
+  isProjectActionRoute,
+  parsePayload,
+  renderSummary,
+} from './audit.context';
 import { AuditRecord } from './audit.types';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,25 +36,10 @@ export class AuditProcessor {
     const r = job.data;
     const project = await this.project(r.projectId);
     const source = r.body?._truncated ? r.body.outline : r.body;
-    const summary = r.summaryTemplate
-      ? renderSummary(r.summaryTemplate, {
-        payload: parsePayload(source?.payload),
-        body: source,
-        params: r.params,
-        query: r.query,
-        resultRef: r.resultRef,
-        entityId: r.entityId,
-        projectName: project?.name,
-      })
-      : defaultSummary({
-        actionLabel: r.actionLabel,
-        entityType: r.entityType,
-        entityId: r.entityId,
-        projectName: project?.name,
-      });
+    const summary = this.summary(r, source, project?.name);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { summaryTemplate, params, query, body, file, occurredAt, ...rest } = r;
+    const { summaryTemplate, attemptTemplate, params, query, body, file, occurredAt, ...rest } = r;
     await this.prisma.auditLog.create({
       data: {
         ...rest,
@@ -63,6 +54,37 @@ export class AuditProcessor {
         occurredAt: new Date(occurredAt),
       },
     });
+  }
+
+  /** A failed or refused call to a regular route must never read as if it happened. */
+  private summary(r: AuditRecord, source: any, projectName?: string): string {
+    const vars = {
+      user_name: actorDisplayName(r),
+      payload: parsePayload(source?.payload),
+      body: source,
+      params: r.params,
+      query: r.query,
+      resultRef: r.resultRef,
+      entityId: r.entityId,
+      projectName,
+    };
+    const fallback = () =>
+      defaultSummary({ actionLabel: r.actionLabel, entityType: r.entityType, entityId: r.entityId, projectName });
+    const failed = r.outcome !== 'SUCCESS' && !isProjectActionRoute(r.path);
+    const denied = r.outcome === 'DENIED';
+    // The client left or the service timed out: the work may still have finished.
+    const unknown = r.statusCode === 499 || r.errorCode === 'TimeoutError';
+    if (failed && unknown) {
+      return r.attemptTemplate
+        ? renderSummary(`{user_name} tried to ${r.attemptTemplate}, but no result was received`, vars)
+        : `No result received: ${fallback()}`;
+    }
+    if (failed && r.attemptTemplate) {
+      const verb = denied ? 'was not allowed to' : 'could not';
+      return renderSummary(`{user_name} ${verb} ${r.attemptTemplate}`, vars);
+    }
+    if (failed) return `${denied ? 'Denied' : 'Failed'}: ${fallback()}`;
+    return r.summaryTemplate ? renderSummary(r.summaryTemplate, vars) : fallback();
   }
 
   /** Project name and type, cached briefly. Invalid or unknown ids resolve to null. */

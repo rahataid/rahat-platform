@@ -4,7 +4,14 @@
 // Pure helpers used by the audit interceptor and exception filter. No Nest, no I/O.
 import { resolveProjectAction, sentenceCase, titleCase } from './audit.catalog';
 import { AuditActionMeta } from './audit.decorators';
-import { AuditActor, AuditKindValue, AuditOutcomeValue, CatalogEntry } from './audit.types';
+import { routeWording } from './audit.route.wording';
+import {
+  AuditActor,
+  AuditActorTypeValue,
+  AuditKindValue,
+  AuditOutcomeValue,
+  CatalogEntry,
+} from './audit.types';
 
 export const MASK = '***';
 
@@ -44,6 +51,29 @@ export function resolveActor(user: any, headers: Record<string, any> = {}): Audi
     return { ...empty, actorType: 'APP', actorId: String(appAddress), actorName: null };
   }
   return { ...empty, actorType: 'ANONYMOUS', actorId: null, actorName: null };
+}
+
+/** How a summary names the actor. */
+export function actorDisplayName(r: { actorName: string | null; actorType: AuditActorTypeValue }): string {
+  if (r.actorName) return r.actorName;
+  if (r.actorType === 'APP') return 'An external app';
+  return r.actorType === 'SERVICE' ? 'A service' : 'A user';
+}
+
+const LOGIN_ROUTE = /^(\/v1)?\/auth\/(login|login\/password|wallet)$/;
+
+/**
+ * Who a successful login was for: a login request carries no user, so this reads the token
+ * the handler returned. Not verified: the server issued it in this same request.
+ */
+export function actorFromLogin(method: string, routePath: string | undefined, result: any): AuditActor | null {
+  if (method !== 'POST' || !LOGIN_ROUTE.test(routePath ?? '')) return null;
+  try {
+    const user = JSON.parse(Buffer.from(result.accessToken.split('.')[1], 'base64url').toString());
+    return user?.uuid ? resolveActor(user) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function resolveIp(headers: Record<string, any> = {}, ip?: string): string | null {
@@ -178,6 +208,7 @@ export interface ActionInfo {
   actionLabel: string;
   module: string | null;
   summaryTemplate: string | null;
+  attemptTemplate: string | null;
   entityType: string | null;
   entityIdFrom: string[];
   projectId: string | null;
@@ -195,22 +226,24 @@ export function projectActionInfo(body: any, params: Record<string, any> = {}): 
     actionLabel: entry.label,
     module: entry.module,
     summaryTemplate: entry.summary ?? null,
+    attemptTemplate: null,
     entityType: entry.entityType,
     entityIdFrom: entry.entityIdFrom,
     projectId: asId(params?.uuid) ?? asId(payload?.appId),
   };
 }
 
-/** For every other route: `@AuditAction` metadata, otherwise `<Controller>.<handler>`. */
+/** For every other route: `@AuditAction` metadata, else the route wording table, else `<Controller>.<handler>`. */
 export function routeActionInfo(opts: {
   method: string;
   controller?: string;
   handler?: string;
   routePath?: string;
   params?: Record<string, any>;
+  body?: any;
   meta?: AuditActionMeta;
 }): ActionInfo {
-  const { method, controller, handler, routePath, params = {}, meta } = opts;
+  const { method, controller, handler, routePath, params = {}, body, meta } = opts;
   const controllerName = controller?.replace(/Controller$/, '');
   const action =
     meta?.action ??
@@ -219,16 +252,20 @@ export function routeActionInfo(opts: {
   const segments = (routePath || '').split('/').filter((s) => s && !s.startsWith(':'));
   // `/v1/beneficiaries/:uuid` → `beneficiaries` (skip the version prefix)
   const base = segments.find((s) => !/^v\d+$/.test(s)) ?? null;
+  const wording = meta ? undefined : routeWording(method, routePath);
+  const bodyProjectId = wording?.inProject ? asId(body?.projectId) : null;
+  const sentences = bodyProjectId ? wording?.inProject : wording;
   return {
     kind: meta?.kind ?? (isRead ? 'READ' : 'WRITE'),
     action,
     actionKey: null,
-    actionLabel: meta?.label ?? (handler ? sentenceCase(handler) : action),
+    actionLabel: meta?.label ?? wording?.label ?? (handler ? sentenceCase(handler) : action),
     module: meta?.module ?? (controllerName ? titleCase(controllerName) : base ? titleCase(base) : null),
-    summaryTemplate: null,
+    summaryTemplate: sentences?.summary ?? null,
+    attemptTemplate: sentences?.attempt ?? null,
     entityType: meta?.entityType ?? base,
     entityIdFrom: ['params.uuid', 'params.id', 'params.walletAddress', 'params.address'],
-    projectId: /\/projects\/:uuid/.test(routePath || '') ? asId(params.uuid) : null,
+    projectId: /\/projects\/:uuid/.test(routePath || '') ? asId(params.uuid) : bodyProjectId,
   };
 }
 
@@ -278,11 +315,14 @@ export function extractError(exception: any): { errorCode: string | null; errorM
   return { errorCode: code == null ? null : String(code), errorMessage: cap(message, 1024) };
 }
 
-/** Fills `{a.b}` placeholders from `vars`; missing values become `—`. */
+/** Fills `{a.b}` placeholders from `vars`; `{a|b}` takes the first value present; missing values become `—`. */
 export function renderSummary(template: string, vars: Record<string, any>): string {
-  const out = template.replace(/\{([\w.]+)\}/g, (_, path) => {
-    const v = getPath(vars, path);
-    return v === undefined || v === null || v === '' || typeof v === 'object' ? '—' : String(v);
+  const out = template.replace(/\{([\w.|]+)\}/g, (_, paths: string) => {
+    for (const path of paths.split('|')) {
+      const v = getPath(vars, path);
+      if (v !== undefined && v !== null && v !== '' && typeof v !== 'object') return String(v);
+    }
+    return '—';
   });
   return cap(out, 500) as string;
 }
