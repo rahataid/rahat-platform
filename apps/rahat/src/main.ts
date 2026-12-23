@@ -1,3 +1,4 @@
+//rahat-platform/apps/rahat/src/projects/project.controller.ts
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 /**
@@ -17,6 +18,7 @@ import {
   ResponseTransformInterceptor,
 } from '@rahataid/extensions';
 import { APP } from '@rahataid/sdk';
+import { getTrustProxy } from '@rumsan/extensions/utilities';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app/app.module';
@@ -48,6 +50,7 @@ async function bootstrap() {
       password: configService.get('REDIS_PASSWORD'),
     },
   });
+  app.set('trust proxy', getTrustProxy());
 
   app.use(
     helmet({
