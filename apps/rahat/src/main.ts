@@ -13,17 +13,16 @@ import { NestApplication, NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import {
-  GlobalCustomExceptionFilter,
-  ResponseTransformInterceptor,
-} from '@rahataid/extensions';
+import { ResponseTransformInterceptor } from '@rahataid/extensions';
 import { APP } from '@rahataid/sdk';
+import { getTrustProxy } from '@rumsan/extensions/utilities';
 import helmet from 'helmet';
 import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app/app.module';
+import { AuditExceptionFilter } from './audit/audit.exception-filter';
+import { AuditInterceptor } from './audit/audit.interceptor';
 import { CorsConfigService } from './configs/cors.config';
 import { loggerInstance } from './logger/winston.logger';
-
 // import { GlobalExceptionFilter } from './utils/exceptions/rpcException.filter';
 
 async function bootstrap() {
@@ -35,6 +34,7 @@ async function bootstrap() {
       instance: loggerInstance,
     }),
   });
+
   const globalPrefix = 'v1';
 
   // Configure CORS using dedicated service
@@ -49,6 +49,8 @@ async function bootstrap() {
       password: configService.get('REDIS_PASSWORD'),
     },
   });
+  app.set('trust proxy', getTrustProxy());
+
 
   app.use(
     helmet({
@@ -76,8 +78,12 @@ async function bootstrap() {
       transformOptions: { enableImplicitConversion: true },
     })
   );
-  app.useGlobalFilters(new GlobalCustomExceptionFilter());
-  app.useGlobalInterceptors(new ResponseTransformInterceptor());
+  // AuditExceptionFilter is GlobalCustomExceptionFilter plus auditing of failed and denied calls.
+  // Both audit classes come from DI and are registered here, not as APP_FILTER/APP_INTERCEPTOR,
+  // so they apply to HTTP only and not to the Redis @MessagePattern handlers.
+  app.useGlobalFilters(app.get(AuditExceptionFilter));
+  // AuditInterceptor goes after ResponseTransformInterceptor so it sees the raw handler result.
+  app.useGlobalInterceptors(new ResponseTransformInterceptor(), app.get(AuditInterceptor));
   app.setGlobalPrefix(globalPrefix);
   app.disable('etag');
   app.enableShutdownHooks();
