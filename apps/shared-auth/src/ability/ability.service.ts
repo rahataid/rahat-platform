@@ -1,6 +1,7 @@
 import { createMongoAbility, MongoAbility, RawRuleOf } from '@casl/ability';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
+import { ALL_PROJECTS } from '@rahataid/sdk/shared-auth/shared-auth.event';
 import { PrismaService } from '@rumsan/prisma';
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './ability.constants';
@@ -101,6 +102,7 @@ export class AbilityService {
                 OR: [
                     { userId, xrefId: null },
                     { userId, xrefId: projectId },
+                    { userId, xrefId: ALL_PROJECTS },
                 ],
             }
             : { userId, xrefId: null };
