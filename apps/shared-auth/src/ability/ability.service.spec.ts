@@ -21,12 +21,15 @@ describe('all-projects roles', () => {
   };
   const check = { userId: 7, action: 'read', subject: 'x' };
 
-  it('includes * rows in a project check', async () => {
+  it('counts only the project, * and Admin rows in a project check', async () => {
     const { service, findMany } = build();
     await service.checkAbility({ ...check, projectId: 'p1' });
-    expect(findMany.mock.calls[0][0].where.OR).toContainEqual({
+    expect(findMany.mock.calls[0][0].where).toEqual({
       userId: 7,
-      xrefId: '*',
+      OR: [
+      { xrefId: { in: ['p1', '*'] } },
+      { xrefId: null, Role: { name: 'Admin' } },
+    ],
     });
   });
 

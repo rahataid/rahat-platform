@@ -16,9 +16,12 @@ const build = () => {
 };
 
 describe('UsersService project roles', () => {
-  it('getUserAbilitiesInProject includes * and platform roles', async () => {
+  it('getUserAbilitiesInProject counts only the project, * and Admin roles', async () => {
     const { service, where } = build();
     await service.getUserAbilitiesInProject('u1', 'p1');
-    expect(where().OR).toEqual([{ xrefId: { in: ['p1', '*'] } }, { xrefId: null }]);
+    expect(where().OR).toEqual([
+      { xrefId: { in: ['p1', '*'] } },
+      { xrefId: null, Role: { name: 'Admin' } },
+    ]);
   });
 });

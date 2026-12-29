@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ClientProxy } from '@nestjs/microservices';
-import { ALL_PROJECTS } from '@rahataid/sdk/shared-auth/shared-auth.event';
+import { projectRoleFilter } from '@rahataid/sdk/shared-auth/shared-auth.event';
 import { CreateUserDto, ListUserDto } from '@rumsan/extensions/dtos';
 import { PrismaService } from '@rumsan/prisma';
 import { ERRORS, UsersService as RSUserService } from '@rumsan/user';
@@ -94,19 +94,21 @@ export class UsersService extends RSUserService {
 
   }
 
-  // The UI gates project screens on this. The package matches one xrefId only,
-  // so it would miss roles held on all projects.
+  // The UI gates project screens on this. The package misses roles held on all
+  // projects, and counts every role without a project.
   async getUserAbilitiesInProject(uuid: string, xrefId: string) {
     const user = await this.prisma.user.findUnique({ where: { uuid } });
     if (!user) throw ERRORS.USER_NOT_FOUND;
+    console.log({ user })
     const assignments = await this.prisma.userRole.findMany({
       where: {
         userId: user.id,
-        OR: [{ xrefId: { in: [xrefId, ALL_PROJECTS] } }, { xrefId: null }],
+        OR: projectRoleFilter(xrefId),
         AND: { OR: [{ expiry: null }, { expiry: { gt: new Date() } }] },
       },
       include: { Role: { include: { Permission: true } } },
     });
+    console.log(assignments)
     return {
       rules: (this as any)._dedupePermissions(
         assignments.flatMap((a) => a.Role.Permission)
