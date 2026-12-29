@@ -17,6 +17,7 @@ import {
   SignupModule,
   UsersModule
 } from '@rumsan/user';
+import { AuditModule } from '../audit/audit.module';
 import { BeneficiaryModule } from '../beneficiary/beneficiary.module';
 import { CommsModule } from '../comms/comms.module';
 import { CronModule } from '../cron/cron.module';
@@ -88,6 +89,7 @@ import { AuthClientModule } from './auth-client.module';
     CommsModule.forRoot(),
     HealthModule,
     CronModule,
+    AuditModule,
     AbilityModule.forRoot({ subjects: ABILITY_SUBJECTS, actions: ABILITY_ACTIONS }),
     UploadModule,
     BullModule.registerQueue({

@@ -1,5 +1,6 @@
 export const JOBS = {
     CHECK_ABILITY: 'auth.check_ability',
+    GET_USER_ROLES: 'auth.get_user_roles',
 };
 
 export const EVENTS = {

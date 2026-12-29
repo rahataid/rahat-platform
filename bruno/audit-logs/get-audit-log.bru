@@ -1,0 +1,34 @@
+meta {
+  name: get-audit-log
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{url}}/audit-logs/{{auditLogId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test('returns the full entry', () => {
+    const r = res.getBody().data;
+    expect(r).to.have.property('uuid');
+    expect(r).to.have.property('actionLabel');
+    expect(r).to.have.property('body');
+  });
+}
+
+docs {
+  One entry with everything stored, including the masked request body, params and query.
+  Run list-audit-logs first: it sets `auditLogId`.
+}

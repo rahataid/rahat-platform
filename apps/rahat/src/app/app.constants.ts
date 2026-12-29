@@ -17,6 +17,7 @@ export const ABILITY_SUBJECTS = {
   COMMUNICATION_LOG: 'Communication Log',
   GRIEVANCE: 'Grievance',
   GROUP_CASH_TRANSFER: 'Group Cash Transfer',
+  AUDIT_LOG: 'Audit Log',
 } as const;
 
 export const ABILITY_ACTIONS = {
@@ -25,6 +26,7 @@ export const ABILITY_ACTIONS = {
   REVERT: 'revert',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  APPROVE: 'approve',
 };
 
 export const SITE_INFO = {

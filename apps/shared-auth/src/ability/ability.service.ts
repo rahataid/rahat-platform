@@ -37,6 +37,26 @@ export class AbilityService {
         return { allowed: true };
     }
 
+    async getUserRoles(
+        userId: number,
+        projectId?: string
+    ): Promise<{ roles: string[] }> {
+        if (!Number.isInteger(userId)) return { roles: [] };
+        const where = projectId
+            ? {
+                OR: [
+                    { userId, xrefId: null },
+                    { userId, xrefId: projectId },
+                ],
+            }
+            : { userId, xrefId: null };
+        const userRoles = await this.prisma.userRole.findMany({
+            where,
+            select: { Role: { select: { name: true } } },
+        });
+        return { roles: [...new Set(userRoles.map((ur) => ur.Role.name))] };
+    }
+
     async invalidateCache(userId: number, xrefId?: string): Promise<void> {
         this.logger.debug(`Removing cache of user : ${userId} with project :${xrefId}`)
         const cacheKey = `ability:${userId}${xrefId ? `:${xrefId}` : ''}`;

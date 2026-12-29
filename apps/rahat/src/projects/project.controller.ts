@@ -87,16 +87,10 @@ export class ProjectController {
     @Body() data: ProjectCommunicationDto,
     @Req() request: Request
   ) {
-    try {
-      const response = this.projectService.handleMsActions({
-        ...data,
-        user: request.user,
-      });
-      return response;
-    } catch (err: any) {
-      console.error('[msActions] THREW before handleMsActions:', err?.message, err?.stack); // ADD
-      throw err;
-    }
+    return this.projectService.handleMsActions({
+      ...data,
+      user: request.user,
+    });
   }
   /*
   this endpoint  is used to upload file and parsed the file and send it to  project microservice
