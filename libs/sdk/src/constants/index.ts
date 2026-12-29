@@ -252,6 +252,7 @@ export const MS_ACTIONS = {
       VALIDATE_TOKEN_ASSIGNMENT:
         'aaProject.beneficiary.validate_token_assignment',
       RESERVE_TOKEN_TO_GROUP: 'aaProject.beneficiary.reserve_token_to_group',
+      SUGGEST_ALLOCATION: 'aaProject.beneficiary.suggest_allocation',
       GET_ALL_TOKEN_RESERVATION:
         'aaProject.beneficiary.get_all_token_reservation',
       GET_ONE_TOKEN_RESERVATION:
