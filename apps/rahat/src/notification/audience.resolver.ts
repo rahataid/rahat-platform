@@ -3,6 +3,7 @@ import { createMongoAbility, MongoAbility, RawRuleOf } from '@casl/ability';
 import { Injectable, Logger } from '@nestjs/common';
 import { AudienceType, NotificationAudience, Prisma } from '@prisma/client';
 import type { NotificationPermission } from '@rahataid/sdk';
+import { ALL_PROJECTS } from '@rahataid/sdk/shared-auth/shared-auth.event';
 import { PrismaService } from '@rumsan/prisma';
 
 type AppAbility = MongoAbility<[string, string]>;
@@ -95,13 +96,13 @@ export class AudienceResolver {
     // with projectId: global roles + that project's roles. Without: any scope.
     private scoped(projectId?: string): Prisma.UserRoleWhereInput {
         const and = this.active();
-        if (projectId) and.push({ OR: [{ xrefId: null }, { xrefId: projectId }] });
+        if (projectId) and.push({ OR: [{ xrefId: null }, { xrefId: { in: [projectId, ALL_PROJECTS] } }] });
         return { AND: and };
     }
 
     private async byProjectMembers(projectId: string): Promise<string[]> {
         const rows = await this.prisma.userRole.findMany({
-            where: { AND: [...this.active(), { xrefId: projectId }] },
+            where: { AND: [...this.active(), { xrefId: { in: [projectId, ALL_PROJECTS] } }] },
             select: { User: { select: { uuid: true } } },
         });
         return rows.map((r) => r.User.uuid);

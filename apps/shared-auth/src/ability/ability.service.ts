@@ -1,6 +1,7 @@
 import { createMongoAbility, MongoAbility, RawRuleOf } from '@casl/ability';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
+import { projectRoleFilter } from '@rahataid/sdk/shared-auth/shared-auth.event';
 import { PrismaService } from '@rumsan/prisma';
 import Redis from 'ioredis';
 import { REDIS_CLIENT } from './ability.constants';
@@ -115,14 +116,9 @@ export class AbilityService {
             return JSON.parse(cached) as RawRuleOf<AppAbility>[];
         }
 
-        // Always fetch global (admin) roles (xrefId = null) + project-scoped roles if projectId given
+        // Inside a project: its roles, `*` and Admin. Otherwise: roles without a project.
         const whereConditions = projectId
-            ? {
-                OR: [
-                    { userId, xrefId: null },
-                    { userId, xrefId: projectId },
-                ],
-            }
+            ? { userId, OR: projectRoleFilter(projectId) }
             : { userId, xrefId: null };
 
         const userRoles = await this.prisma.userRole.findMany({

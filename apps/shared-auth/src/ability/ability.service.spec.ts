@@ -1,62 +1,44 @@
+// This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+// If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 import { PrismaService } from '@rumsan/prisma';
 import Redis from 'ioredis';
 import { AbilityService } from './ability.service';
 
-describe('AbilityService.getUserRoles', () => {
-  const build = (rows: { Role: { name: string } }[]) => {
-    const findMany = jest.fn().mockResolvedValue(rows);
+describe('all-projects roles', () => {
+  const build = () => {
+    const redis = {
+      get: jest.fn().mockResolvedValue(null),
+      set: jest.fn().mockResolvedValue('OK'),
+    };
+    const findMany = jest
+      .fn()
+      .mockResolvedValue([
+        { Role: { Permission: [{ action: 'read', subject: 'x' }] } },
+      ]);
     const prisma = { userRole: { findMany } } as unknown as PrismaService;
-    return { service: new AbilityService(prisma, {} as Redis), findMany };
+    const service = new AbilityService(prisma, redis as unknown as Redis);
+    return { service, findMany };
   };
+  const check = { userId: 7, action: 'read', subject: 'x' };
 
-  it('returns global and project role names', async () => {
-    const { service, findMany } = build([
-      { Role: { name: 'User' } },
-      { Role: { name: 'Finance Reviewer' } },
-    ]);
-
-    await expect(service.getUserRoles(7, 'p1')).resolves.toEqual({
-      roles: ['User', 'Finance Reviewer'],
+  it('counts only the project, * and Admin rows in a project check', async () => {
+    const { service, findMany } = build();
+    await service.checkAbility({ ...check, projectId: 'p1' });
+    expect(findMany.mock.calls[0][0].where).toEqual({
+      userId: 7,
+      OR: [
+        { xrefId: { in: ['p1', '*'] } },
+        { xrefId: null, Role: { name: 'Admin' } },
+      ],
     });
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          OR: [
-            { userId: 7, xrefId: null },
-            { userId: 7, xrefId: 'p1' },
-          ],
-        },
-      })
-    );
   });
 
-  it('only global roles without a project', async () => {
-    const { service, findMany } = build([{ Role: { name: 'User' } }]);
-
-    await service.getUserRoles(7);
-
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { userId: 7, xrefId: null } })
-    );
-  });
-
-  it('returns no roles without a user id', async () => {
-    const { service, findMany } = build([{ Role: { name: 'Admin' } }]);
-
-    await expect(
-      service.getUserRoles(undefined as unknown as number, 'p1')
-    ).resolves.toEqual({ roles: [] });
-    expect(findMany).not.toHaveBeenCalled();
-  });
-
-  it('drops duplicate names', async () => {
-    const { service } = build([
-      { Role: { name: 'User' } },
-      { Role: { name: 'User' } },
-    ]);
-
-    await expect(service.getUserRoles(7, 'p1')).resolves.toEqual({
-      roles: ['User'],
+  it('leaves * rows out of a platform check', async () => {
+    const { service, findMany } = build();
+    await service.checkAbility(check);
+    expect(findMany.mock.calls[0][0].where).toEqual({
+      userId: 7,
+      xrefId: null,
     });
   });
 });
