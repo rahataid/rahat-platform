@@ -46,6 +46,10 @@ import {
   TFile,
 } from '@rahataid/sdk';
 import {
+  FAMILY_SIZE_KEY,
+  withFamilySize,
+} from '@rahataid/sdk/utils/family-size';
+import {
   ACTIONS,
   CheckAbilities,
   JwtGuard,
@@ -65,6 +69,12 @@ import { WalletService } from '../wallet/wallet.service';
 import { WalletInterceptor } from './interceptor/wallet.interceptor';
 import { DocParser } from './parser';
 import { WalletProcessingService } from './services/wallet-processing.service';
+
+// Only the family size of an upload row, as an extras entry.
+const familySizeExtras = (row: Record<string, unknown>) => {
+  const size = withFamilySize(row)[FAMILY_SIZE_KEY];
+  return size ? { [FAMILY_SIZE_KEY]: size } : {};
+};
 
 @Controller('beneficiaries')
 @ApiTags('Beneficiaries')
@@ -361,6 +371,7 @@ export class BeneficiaryController {
         ),
       },
       extras: {
+        ...familySizeExtras(b),
         healthWorker: b[sanitizeKey('Health Worker Username')] || "Unknown",
         type: b[sanitizeKey('Type')] || null,
         phone: removeSpaces(

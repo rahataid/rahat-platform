@@ -52,6 +52,7 @@ import { BeneficiaryStatsUpdateService } from './beneficiary-stats-update.servic
 import { BeneficiaryUtilsService } from './beneficiary.utils.service';
 import { GroupSyncService } from './group-sync.service';
 import { VerificationService } from './verification.service';
+import { withFamilySize } from '@rahataid/sdk/utils/family-size';
 
 const paginate: PaginatorTypes.PaginateFunction = paginator({ perPage: 20 });
 const BATCH_SIZE = 20;
@@ -3078,7 +3079,7 @@ export class BeneficiaryService {
           latitude: d.latitude || null,
           longitude: d.longitude || null,
           notes: d.notes || null,
-          extras: d.extras || null,
+          extras: withFamilySize(d.extras || null),
         };
       })
     );

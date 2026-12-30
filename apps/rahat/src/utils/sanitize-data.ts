@@ -1,5 +1,7 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
+import { withFamilySize } from '@rahataid/sdk/utils/family-size';
+
 export function sanitizeNonAlphaNumericValue(input: string): string {
   return input.replace(/[^\w\s]/gi, ''); // Remove all non-alphanumeric characters except whitespace
 }
@@ -153,7 +155,7 @@ export function mapUploadedBeneficiaryRow(rawRow: Record<string, unknown>) {
     longitude: toNumberOrUndefined(pick(row, 'longitude')),
     age: pick(row, 'age') || null,
     walletAddress: pick(row, 'walletAddress'),
-    extras: remainingColumns,
+    extras: withFamilySize(remainingColumns),
     piiData: {
       name: pick(row, 'name') || 'Unknown',
       phone: pick(row, 'phone'),

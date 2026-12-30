@@ -538,9 +538,14 @@ export class BeneficiaryStatService {
 
     const total = benefs.reduce((sum, ben) => {
       const extras = ben.extras as {
+        family_size?: number;
         total_number_of_family_members?: number;
       };
-      const members = Number(extras?.total_number_of_family_members || 0);
+      // records imported earlier only have the longer key
+      const members =
+        Number(extras?.family_size) ||
+        Number(extras?.total_number_of_family_members) ||
+        0;
       return sum + members;
     }, 0);
 
