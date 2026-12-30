@@ -15,7 +15,7 @@ const CHECK_ABILITY_KEY = 'check_ability';
 /**
  * DB-backed drop-in for the package `AbilitiesGuard` on platform (global) routes.
  * Same `@CheckAbilities({ actions, subject })` contract and same denial message,
- * but evaluates global permissions (`UserRole.xrefId IS NULL`, non-expired)
+ * but evaluates the user's permissions (all role assignments, non-expired)
  * fresh from the DB instead of the login-time JWT snapshot, so platform role
  * edits apply without logout. Service-to-service calls pass through.
  */
@@ -51,10 +51,12 @@ export class DbAbilitiesGuard implements CanActivate {
     }
     if (!userId) throw new UnauthorizedException('User not authenticated.');
 
+    // All of the user's non-expired role assignments, global or in any
+    // project: core and project permissions use different subjects, so the
+    // action + subject check is enough.
     const assignments = await this.prisma.userRole.findMany({
       where: {
         userId,
-        xrefId: null,
         OR: [{ expiry: null }, { expiry: { gt: new Date() } }],
       },
       include: { Role: { include: { Permission: true } } },

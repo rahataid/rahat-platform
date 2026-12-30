@@ -51,7 +51,6 @@ async function bootstrap() {
   });
   app.set('trust proxy', getTrustProxy());
 
-
   app.use(
     helmet({
       contentSecurityPolicy: false,
