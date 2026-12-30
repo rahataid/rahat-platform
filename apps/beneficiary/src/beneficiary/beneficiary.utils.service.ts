@@ -22,6 +22,7 @@ import {
 import { SettingsService } from '@rumsan/extensions/settings';
 import { PaginatorTypes, PrismaService } from '@rumsan/prisma';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { withFamilySize } from '@rahataid/sdk/utils/family-size';
 
 @Injectable()
 export class BeneficiaryUtilsService {
@@ -303,7 +304,10 @@ export class BeneficiaryUtilsService {
   }
 
   prepareBulkInsertData(dtos: CreateBeneficiaryDto[]) {
-    const beneficiariesData = dtos.map(({ piiData, ...data }) => data);
+    const beneficiariesData = dtos.map(({ piiData, ...data }) => ({
+      ...data,
+      extras: withFamilySize(data.extras),
+    }));
     const piiDataList = dtos.map(({ uuid, piiData }) => ({ ...piiData, uuid }));
     return { beneficiariesData, piiDataList };
   }

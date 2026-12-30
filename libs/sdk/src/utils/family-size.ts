@@ -17,23 +17,25 @@ const ALIASES = [
 
 const simplify = (key: string) => key.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-// Adds FAMILY_SIZE_KEY from whichever alias holds a whole number above 0.
-export function withFamilySize<
-  T extends Record<string, unknown> | null | undefined
->(extras: T): T {
-  if (!extras) return extras;
+const toSize = (value: unknown) => {
+  const size =
+    typeof value === 'number' || typeof value === 'string' ? Number(value) : NaN;
+  return Number.isInteger(size) && size > 0 ? size : undefined;
+};
 
-  const current = extras[FAMILY_SIZE_KEY];
-  if (current !== undefined && current !== null && current !== '') {
-    return extras;
-  }
-
+export function withFamilySize<T>(extras: T): T {
+  const entries = Object.entries(extras ?? {});
   const bySimpleKey = new Map(
-    Object.entries(extras).map(([key, value]) => [simplify(key), value])
+    entries.map(([key, value]) => [simplify(key), value])
   );
-  const size = ALIASES.map((alias) => Number(bySimpleKey.get(alias))).find(
-    (value) => Number.isInteger(value) && value > 0
+  const size = ALIASES.map((alias) => toSize(bySimpleKey.get(alias))).find(
+    Boolean
   );
+  if (!size) return extras;
 
-  return size ? { ...extras, [FAMILY_SIZE_KEY]: size } : extras;
+  const others = entries.filter(
+    ([key, value]) => !ALIASES.includes(simplify(key)) || !toSize(value)
+  );
+  const stored = { ...Object.fromEntries(others), [FAMILY_SIZE_KEY]: size };
+  return stored as unknown as T;
 }

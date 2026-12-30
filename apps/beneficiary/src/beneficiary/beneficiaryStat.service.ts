@@ -540,11 +540,13 @@ export class BeneficiaryStatService {
       const extras = ben.extras as {
         family_size?: number;
         total_number_of_family_members?: number;
+        number_of_family_members?: number;
       };
-      // records imported earlier only have the longer key
+      // records imported earlier only have one of the longer keys
       const members =
         Number(extras?.family_size) ||
         Number(extras?.total_number_of_family_members) ||
+        Number(extras?.number_of_family_members) ||
         0;
       return sum + members;
     }, 0);

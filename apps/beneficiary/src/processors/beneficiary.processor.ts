@@ -15,6 +15,7 @@ import {
   generateRandomWallet,
   ProjectContants,
 } from '@rahataid/sdk';
+import { withFamilySize } from '@rahataid/sdk/utils/family-size';
 import { SsePublisherService } from '@rahataid/sse';
 import { PrismaService } from '@rumsan/prisma';
 import { Job, Queue } from 'bull';
@@ -780,7 +781,8 @@ async function importAndAddToGroup({ txn, beneficiaries, tempGroup }) {
   }
 }
 
-async function upsertBeneficiary(txn: any, data: any, piiData: any) {
+async function upsertBeneficiary(txn: any, row: any, piiData: any) {
+  const data = { ...row, extras: withFamilySize(row.extras) };
   const pii = await txn.beneficiaryPii.findUnique({
     where: { phone: piiData.phone },
     select: { beneficiaryId: true },

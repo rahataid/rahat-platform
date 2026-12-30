@@ -464,7 +464,7 @@ export class BeneficiaryService {
 
     if (data.birthDate) data.birthDate = new Date(data.birthDate);
     const createdBeneficiary = await this.rsprisma.beneficiary.create({
-      data: { ...data, walletAddress },
+      data: { ...data, extras: withFamilySize(data.extras), walletAddress },
     });
 
     await this.beneficiaryUtilsService.addPIIData(
@@ -857,7 +857,7 @@ export class BeneficiaryService {
       where: {
         uuid,
       },
-      data: rest,
+      data: { ...rest, extras: withFamilySize(rest.extras) },
     });
     if (dto.piiData) await this.updatePIIByBenefUUID(uuid, piiData);
     this.eventEmitter.emit(BeneficiaryEvents.BENEFICIARY_UPDATED);
@@ -1630,7 +1630,12 @@ export class BeneficiaryService {
 
     return this.prisma.$transaction(async (tx) => {
       const ben = await tx.beneficiary.create({
-        data: { ...rest, uuid, walletAddress },
+        data: {
+          ...rest,
+          extras: withFamilySize(rest.extras),
+          uuid,
+          walletAddress,
+        },
       });
 
       await tx.beneficiaryPii.create({
@@ -1667,7 +1672,10 @@ export class BeneficiaryService {
     if (dto.birthDate !== undefined) updateData.birthDate = dto.birthDate;
     if (dto.age !== undefined) updateData.age = dto.age;
     if (dto.extras)
-      updateData.extras = { ...(existing.extras ?? {}), ...dto.extras };
+      updateData.extras = {
+        ...(existing.extras ?? {}),
+        ...withFamilySize(dto.extras as object),
+      };
 
     if (Object.keys(updateData).length > 0) {
       await this.prisma.beneficiary.update({

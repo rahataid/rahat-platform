@@ -7,7 +7,6 @@ describe('mapUploadedBeneficiaryRow family size', () => {
       'Number of Family Members': 6,
     });
     expect(extras).toEqual({
-      number_of_family_members: 6,
       family_size: 6,
     });
   });

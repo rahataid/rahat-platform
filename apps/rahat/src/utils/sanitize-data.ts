@@ -141,10 +141,12 @@ export function mapUploadedBeneficiaryRow(rawRow: Record<string, unknown>) {
   }, {} as Record<string, unknown>);
 
   const birthDate = pick(row, 'birthDate');
+  const parsedBirthDate = birthDate ? new Date(birthDate as string) : null;
+  const validBirthDate = parsedBirthDate && !isNaN(parsedBirthDate.getTime()) ? parsedBirthDate : null;
 
   return {
     uuid: pick(row, 'uuid'),
-    birthDate: birthDate ? new Date(birthDate as string).toISOString() : null,
+    birthDate: validBirthDate ? validBirthDate.toISOString() : null,
     internetStatus: normalizeInternetStatus(pick(row, 'internetStatus') as string),
     bankedStatus: normalizeBankedStatus(pick(row, 'bankedStatus') as string),
     location: pick(row, 'location'),
@@ -160,7 +162,7 @@ export function mapUploadedBeneficiaryRow(rawRow: Record<string, unknown>) {
       name: pick(row, 'name') || 'Unknown',
       phone: pick(row, 'phone'),
       extras: {
-        isAdult: getDateInfo(birthDate as string)?.isAdult || Number(pick(row, 'age')) > 18,
+        isAdult: (validBirthDate && getDateInfo(birthDate as string)?.isAdult) || Number(pick(row, 'age')) > 18,
         governmentId: pick(row, 'governmentId'),
       },
     },
