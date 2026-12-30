@@ -76,6 +76,7 @@ This means: calling any of the table above today produces a dispatched Redis mes
 - Adding a new action for an existing project: add the mapping in that project's `actions/*.action.ts` file, using a cmd string that **already exists** in `libs/sdk/src/<project>/`.
 - Adding support for a new project type entirely: new `<project>.action.ts` file, spread it into `handleProjectActions`'s `actions` map in `project.service.ts`.
 - Never invent a cmd string in the consuming project repo and expect core to match it by convention — the match has to be literal, and `libs/sdk` is the only place it's safe to define it.
+- Every action is recorded in the audit log with a label derived from its MS_ACTIONS key. If the label or the READ/WRITE guess is wrong, or the action is an important write (money, beneficiary data, approvals), add an entry to `apps/rahat/src/audit/audit.catalog.overrides.ts`. See [audit-log.md](./audit-log.md#making-a-new-action-readable).
 - If you're touching a cmd string in `libs/sdk`, grep the consuming project repo for the old string before renaming — nothing enforces this pairing at build time, as the trigger example above shows.
 
-_Last updated: 2026-10-26_
+_Last updated: 2026-12-16_

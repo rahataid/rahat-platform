@@ -1,0 +1,56 @@
+meta {
+  name: list-audit-logs-filtered
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{url}}/audit-logs?page=1&perPage=50&outcome=FAILED
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  perPage: 50
+  outcome: FAILED
+  ~includeReads: true
+  ~kind: WRITE
+  ~actorType: USER
+  ~actorId: <user-uuid>
+  ~action: aa.payout.triggerPayout
+  ~module: AA · Payout
+  ~entityType: payout
+  ~entityId: <payout-uuid>
+  ~projectId: {{uuid}}
+  ~requestId: <x-request-id from a response>
+  ~q: payout
+  ~from: 2026-12-01T00:00:00Z
+  ~to: 2026-12-31T23:59:59Z
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+tests {
+  test('every entry matches the outcome filter', () => {
+    for (const r of res.getBody().data) expect(r.outcome).to.equal('FAILED');
+  });
+}
+
+docs {
+  Every filter the list supports. Enable the ones you need (the `~` ones are off).
+  - kind: READ | WRITE (replaces the default writes + failures view)
+  - outcome: SUCCESS | FAILED | DENIED
+  - actorType: USER | SERVICE | APP | ANONYMOUS
+  - module: matches the start, e.g. `AA` or `AA · Payout`
+  - q: free text over action label, summary and actor name
+  - requestId: the `X-Request-Id` header every response carries
+  - from / to: ISO dates on occurredAt
+}

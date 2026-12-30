@@ -1,0 +1,52 @@
+meta {
+  name: list-audit-logs
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{url}}/audit-logs?page=1&perPage=50
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  perPage: 50
+}
+
+auth:bearer {
+  token: {{access_token}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.success: eq true
+}
+
+script:post-response {
+  const rows = res.getBody().data || [];
+  if (rows.length) bru.setVar('auditLogId', rows[0].uuid);
+}
+
+tests {
+  test('returns a page of entries, newest first', () => {
+    const body = res.getBody();
+    expect(body.data).to.be.an('array');
+    expect(body.meta).to.have.property('total');
+    const times = body.data.map((r) => new Date(r.occurredAt).getTime());
+    expect(times).to.deep.equal([...times].sort((a, b) => b - a));
+  });
+
+  test('default view hides successful reads', () => {
+    for (const r of res.getBody().data) {
+      expect(r.kind === 'WRITE' || r.outcome !== 'SUCCESS').to.equal(true);
+    }
+  });
+}
+
+docs {
+  Audit trail, default view: every write plus failed and denied calls, newest first.
+  Needs `read` on the `Audit Log` subject (Admin has it through `manage all`).
+  Saves the first entry's uuid as `auditLogId` for get-audit-log.
+}

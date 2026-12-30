@@ -655,6 +655,26 @@ export const aaActions: ProjectActionFunc = {
 
   // **** Stellar end **** //
 
+  // **** Approvals start **** //
+  [MS_ACTIONS.AAPROJECT.APPROVALS.LIST]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.APPROVALS.LIST, uuid }, { ...payload, appId: uuid }),
+
+  [MS_ACTIONS.AAPROJECT.APPROVALS.GET]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: AAJobs.APPROVALS.GET, uuid }, { ...payload, appId: uuid }),
+
+  [MS_ACTIONS.AAPROJECT.APPROVALS.APPROVE]: (uuid, payload, sendCommand) =>
+    sendCommand(
+      { cmd: AAJobs.APPROVALS.APPROVE, uuid },
+      { ...payload, appId: uuid }
+    ),
+
+  [MS_ACTIONS.AAPROJECT.APPROVALS.REJECT]: (uuid, payload, sendCommand) =>
+    sendCommand(
+      { cmd: AAJobs.APPROVALS.REJECT, uuid },
+      { ...payload, appId: uuid }
+    ),
+  // **** Approvals end **** //
+
   // **** Payout start **** //
   [MS_ACTIONS.AAPROJECT.PAYOUT.CREATE]: (uuid, payload, sendCommand) => {
     payload.appId = uuid || payload.appId;

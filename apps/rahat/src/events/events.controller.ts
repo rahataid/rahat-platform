@@ -2,10 +2,12 @@ import { Controller, Inject, Logger, Sse } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import Redis from 'ioredis';
 import { Observable } from 'rxjs';
+import { SkipAudit } from '../audit/audit.decorators';
 import { REDIS_CHANNELS, SSE_EVENTS } from '../constants';
 
 @Controller('events')
 @ApiTags('Events')
+@SkipAudit()
 
 export class EventsController {
     private readonly logger = new Logger(EventsController.name);

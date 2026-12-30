@@ -277,5 +277,11 @@ export const JOBS = {
   },
   SETTINGS: {
     UPDATE_VALUES: 'aa.jobs.settings.updateValues',
-  }
+  },
+  APPROVALS: {
+    LIST: 'aa.jobs.approvals.list',
+    GET: 'aa.jobs.approvals.get',
+    APPROVE: 'aa.jobs.approvals.approve',
+    REJECT: 'aa.jobs.approvals.reject',
+  },
 };

@@ -27,9 +27,9 @@ describe('all-projects roles', () => {
     expect(findMany.mock.calls[0][0].where).toEqual({
       userId: 7,
       OR: [
-      { xrefId: { in: ['p1', '*'] } },
-      { xrefId: null, Role: { name: 'Admin' } },
-    ],
+        { xrefId: { in: ['p1', '*'] } },
+        { xrefId: null, Role: { name: 'Admin' } },
+      ],
     });
   });
 
