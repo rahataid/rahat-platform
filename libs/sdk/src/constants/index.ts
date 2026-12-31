@@ -157,6 +157,7 @@ export const MS_ACTIONS = {
       GET_ALL_VENDOR: 'elProject.crm.getAllVendor',
       EXPORT_VENDOR: 'elProject.crm.exportVendor',
       DELETE_VENDOR: 'elProject.crm.deleteVendor',
+      UPDATE_VENDOR: 'elProject.crm.updateVendor',
       GET_ALL_BENEFICIARY: 'elProject.crm.getAllBeneficiary',
       CREATE_TEMPLATE: 'elProject.campaign.create_template',
       DELETE_TEMPLATE: 'elProject.campaign.delete_template',

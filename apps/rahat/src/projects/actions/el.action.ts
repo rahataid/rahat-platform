@@ -50,6 +50,8 @@ export const elActions: ProjectActionFunc = {
     sendCommand({ cmd: VendorJobs.EXPORT, uuid }, payload, 500000),
   [MS_ACTIONS.ELPROJECT.CRM.DELETE_VENDOR]: (uuid, payload, sendCommand) =>
     sendCommand({ cmd: VendorJobs.DELETE, uuid }, payload),
+  [MS_ACTIONS.ELPROJECT.CRM.UPDATE_VENDOR]: (uuid, payload, sendCommand) =>
+    sendCommand({ cmd: VendorJobs.UPDATE, uuid }, payload),
   [MS_ACTIONS.ELPROJECT.CRM.GET_ALL_BENEFICIARY]: (
     uuid,
     payload,
